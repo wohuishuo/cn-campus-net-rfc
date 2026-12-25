@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 在线排障手册（中文） / Online Handbook (ZH)
+    url: https://wohuishuo.github.io/cn-campus-net-rfc/
+    about: 先按症状表查一下，常见慢、卡、超时问题可能已经有现成配置。
+  - name: Online Handbook (English)
+    url: https://wohuishuo.github.io/cn-campus-net-rfc/en/
+    about: Check the symptom index first; common slowness and timeout fixes are listed directly.
+  - name: VPS 一键部署脚本 / VPS Setup Repo
+    url: https://github.com/wohuishuo/personal-proxy-setup
+    about: 自建服务端部署脚本、端口说明与访客隔离门户相关问题。

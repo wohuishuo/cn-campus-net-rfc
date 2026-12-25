@@ -1,0 +1,66 @@
+name: 排障反馈 / Symptom Report
+description: 提交校园网或跨境代理慢、丢包、断线、超时等现象（请勿粘贴真实 IP、密码、UUID 或订阅链接）
+title: "[Symptom] 简要描述现象（例如：晚高峰 HY2 下载仅 3 Mbps）"
+labels: ["symptom"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请**脱敏**：不要粘贴真实服务器/校园网 IP、域名、UUID、密码或订阅 URL（可用 `198.51.100.x`、`2001:db8::x`、`example.com` 替换）。
+        Before posting, **redact** real VPS/campus IPs, domains, UUIDs, passwords, and subscription URLs (use RFC 5737/3849/2606 placeholders).
+
+  - type: textarea
+    id: symptom
+    attributes:
+      label: 1. 现象与时间 / Symptom & Time Window
+      description: 什么时候出现、持续多久、是只有某一个协议还是全部都慢？
+      placeholder: |
+        例如：每天 21:00–00:30 下载只有 2–4 Mbps，白天正常；或者切到某个 Wi-Fi 后手机完全没网。
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: 2. 网络与设备 / Network & Client
+      description: 运营商 / 校园网类型、系统、客户端与内核版本（如 Clash Verge / FlClash / Mihomo v1.19.x）
+      placeholder: "例如：校园 Wi-Fi (IPv4 only) / Windows 11 / Clash Verge / Mihomo v1.19.35"
+    validations:
+      required: true
+
+  - type: input
+    id: protocol
+    attributes:
+      label: 3. 协议与关键参数 / Protocol & Key Settings
+      description: 仅填写协议名与非敏感参数（不要贴完整配置）
+      placeholder: "例如：Hysteria2 (up 100 Mbps / down 100 Mbps), TUIC (bbr), fallback 组"
+    validations:
+      required: false
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 4. 最小脱敏排查结果 / Minimal Redacted Diagnostics
+      description: 建议附 direct 测速、代理测速或 mtr 路由结果（脱敏后）
+      placeholder: |
+        - 本地到国内站点（如 baidu.com）：__ ms / __% 丢包
+        - mtr 回程异常跳数（已脱敏 IP）：...
+        - 报错日志片段：...
+    validations:
+      required: false
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: 5. 已经试过的 RFC 文档或改动 / Already Tried
+      placeholder: "例如：已按 RFC 0005 开启 Brutal 协商，已看 RFC 0009 避免调整 udp-mtu"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: redaction
+    attributes:
+      label: 脱敏确认 / Privacy Check
+      options:
+        - label: 我已确认上面不包含真实 IP、域名、密码、UUID、私钥或订阅链接。 / I confirm no real IPs, domains, secrets, UUIDs, or subscription URLs are included.
+          required: true

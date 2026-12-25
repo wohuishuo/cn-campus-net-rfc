@@ -1,0 +1,32 @@
+name: 文档纠错 / Doc Errata or Update
+description: 指出某个 RFC 里的错误、过期参数、翻译问题或补充新的实测数据
+title: "[Errata] RFC XXXX: 简要说明问题"
+labels: ["documentation"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: 文档位置 / Document & Section
+      placeholder: "例如：RFC 0005 第 2 节 / rfc/en/rfc-0014-v7-mtu-tuic-bbrv1.md"
+    validations:
+      required: true
+
+  - type: textarea
+    id: detail
+    attributes:
+      label: 问题描述与依据 / Issue & Reference
+      description: 说明哪里不对或需要更新，如能附上游 Issue、PR、论文链接或脱敏实测数据更好。
+      placeholder: |
+        当前写法：...
+        建议改为：...
+        参考依据：...
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: redaction
+    attributes:
+      label: 脱敏确认 / Privacy Check
+      options:
+        - label: 已确认不包含真实 IP、域名、密码、UUID 或订阅链接。 / No real IPs, domains, secrets, UUIDs, or subscription URLs included.
+          required: true
