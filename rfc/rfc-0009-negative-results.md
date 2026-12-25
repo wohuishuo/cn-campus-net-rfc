@@ -64,3 +64,10 @@ reduce-rtt: false
 - **多重比较与早停偏差**（#199, #200）：跨 11 项配置与 17 个节点的多重比较未施加 Holm-Bonferroni 或 BH 校正；“5 轮初筛 + 3 轮确认即发布”的自适应停时存在赢家诅咒风险。
 - **令牌桶排空与交互作用**（#201, #202）：相邻交错压测轮次间应插入 `>=90 s` 静默排空窗，避免前轮欠债污染。NR-7 中非 H2 协议同样超时仅否定了“唯一主因”，未否定 H2 多路复用状态机对故障持续时长的放大效应。
 - **`phi-fallback` 模型失配**（#216）：高斯 `φ-accrual` 假设心跳分布平稳，而跨境重尾双峰 RTT 的单次毛刺会使标准差 `σ` 骤升并钝化后续故障检测斜率（可改用 MAD 稳健尺度估计）。此外，[`patches/mihomo-phi-fallback.patch`](../patches/mihomo-phi-fallback.patch) 已补齐完整 `phi_fallback.go`，并修复 `ListenPacketContext` 缺失 `onDialFailed`、空切片及 NaN 防护（#063）。
+
+## 相关论文与标准
+
+- [1] Wang W., Xue D., Kumar P., Ensafi R., Mishra A.（UMich / ETH Zürich）. *Is Custom Congestion Control a Bad Idea for Circumvention Tools?* FOCI, 2025. [PDF](https://petsymposium.org/foci/2025/foci-2025-0001.pdf)（解释 NR-4：Brutal 在限速下降时误判丢包并反加速。）
+- [2] Zeynali D., Weyulu E. N., Fathalli S., Feldmann A., Chandrasekaran B.（MPI / VU）. *Promises and Potential of BBRv3*. PAM, 2024 (Best Paper). [PDF](https://pam2024.cs.northwestern.edu/pdfs/paper-59.pdf)（解释 NR-11：BBRv2/v3 的 `2%` 丢包率阈值在较高丢包下偏保守。）
+- [3] Binkle J., Raghavajosyula V., Heinrich T., Feldmann A., Zirngibl J., Fiebig T.（Saarland / MPI / TU Wien）. *The Internet's Path MTUs: How Big Can You Go?* ACM IMC, 2026. [PDF](https://zirngibl.github.io/files/binkle2026pmtu.pdf)（解释 NR-9：接入边缘 `20.6%` 路径低于 1500 B。）
+- [4] Hayashibara N. et al.（JAIST）. *The φ Accrual Failure Detector*. IEEE SRDS, 2004. [DOI](https://doi.org/10.1109/RELDIS.2004.1353004)（NR-5 原型与重尾 RTT 下的检测钝化边界。）

@@ -60,3 +60,11 @@ Status: ACTIVE
 - 校园网对照测试：[`ysunetlogin_openwrt` CAMPUS_PROXY_DIAGNOSIS.md](https://github.com/2667741708/ysunetlogin_openwrt/blob/main/docs/experiments/CAMPUS_PROXY_DIAGNOSIS.md) · [`OpenNetCN/freego` troubleshooting.md](https://github.com/OpenNetCN/freego/blob/main/troubleshooting.md)
 - Bilibili 检索条目：`opus/1041268267818156052`, `opus/1106037027465330692`, `read/cv33374150`（Chrome QUIC）, `read/cv52502751`（FlClash fake-ip）, `video/BV1DyjezMECM`（CVE 提示）, `video/BV1FPvrBvE5E`（Hy2 丢包）
 - 社区实测帖：[NodeSeek post-1087985-1](https://www.nodeseek.com/post-1087985-1) · [NodeSeek post-1132913-1](https://www.nodeseek.com/post-1132913-1) · [bufanche.com DNS leak test](https://bufanche.com/guides/dns-leak-clash-test) · [bufanche.com Brutal overshoot](https://bufanche.com/protocols/port-hopping-brutal)
+
+## 相关论文与标准
+
+- [1] 戴显龙, 程光, 陆广垠, 金斌磊（东南大学 / 紫金山实验室）. *基于 TCP 流 RTT 测量的 Tethering 行为检测架构*. 北京航空航天大学学报, 2023. [DOI](https://doi.org/10.13700/j.bh.1001-5965.2021.0463)（说明校园网防共享检测已转向 TCP RTT 时序特征而非仅看 TTL/User-Agent。）
+- [2] Wu M., Sippe J., Sivakumar D., Burg J., Bock K., Levin D., Anderson P., Wang X., Houmansadr A., Wustrow E.（GFW Report / CU Boulder / UMD / UMass）. *How the Great Firewall of China Detects and Blocks Fully Encrypted Traffic*. USENIX Security, 2023. [PDF](https://www.usenix.org/system/files/usenixsecurity23-wu-mingshi.pdf)（被动启发式豁免规则及 17 亿校园连接回放误伤率 `~0.6%`。）
+- [3] 吕梦达, 胡晓艳, 卢俊羲, 李清昀, 吴桦, 袁亚丽, 张帆（东南大学 / 紫金山实验室 / 浙江大学）. *加密隧道审查规避技术及流量分析研究综述*. 电子学报, 2026. [DOI](https://doi.org/10.12263/DZXB.20251052)
+- [4] Elmenhorst K., Schütz B., Aschenbruck N., Basso S.（Osnabrück / OONI）. *Web censorship measurements of HTTP/3 over QUIC*. ACM IMC, 2021. [DOI](https://doi.org/10.1145/3487552.3487836)
+- [5] Alice, Bob, Carol, Beznazwy J., Houmansadr A.（GFW Report / UMass）. *How China Detects and Blocks Shadowsocks*. ACM IMC, 2020. [Link](https://gfw.report/publications/imc20/en/)

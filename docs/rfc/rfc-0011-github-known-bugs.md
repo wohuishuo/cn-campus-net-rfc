@@ -56,3 +56,10 @@ Status: ACTIVE
 | --- | --- | --- |
 | **CVE-2025-50505 / QVD-2025-20937**（[a0yami/CVE-2025-50505](https://github.com/a0yami/CVE-2025-50505), [clash-verge-rev#3583](https://github.com/clash-verge-rev/clash-verge-rev/issues/3583)） | 旧版未鉴权本地控制端口可被恶意网页或 DNS 重绑定利用，导致 RCE 或提权。 | 升级客户端，配置强 API `secret`，在公共或校园网中关闭 `allow-lan`。 |
 | **Clash Party v2.0.3**（2026-09，[安全公告](https://clashapp.org/zh-CN/clash-blog/clash-party-v2-0-3-rule-providers-command-injection-security-update.html)） | 修复恶意 `rule-providers` 触发的命令注入漏洞。 | 升级至修复版本，不导入未核验的远程规则集或全局扩展 JS 脚本。 |
+
+## 相关论文与标准
+
+- [1] Binkle J. et al.（Saarland / MPI / TU Wien）. *The Internet's Path MTUs: How Big Can You Go?* ACM IMC, 2026. [PDF](https://zirngibl.github.io/files/binkle2026pmtu.pdf)（对应 `mihomo#3441/#3662` 校园网 1280 B QUIC Initial 静默丢包。）
+- [2] Völker T., Tüxen M., Rathgeb E. P.（FH Münster / UDE）. *The Search of the Path MTU with QUIC*. ACM CoNEXT EPIQ, 2021. [DOI](https://doi.org/10.1145/3488660.3493805)（DPLPMTUD 探测丢包与 RFC 9002 持续拥塞判断的关系。）
+- [3] Kunze I., Sander C., Wehrle K.（RWTH Aachen）. *Does It Spin? On the Adoption and Use of QUIC's Spin Bit*. ACM IMC, 2023. [DOI](https://doi.org/10.1145/3618257.3624844)（QUIC 被动 RTT 估计偏差边界。）
+- [4] Mishra A., Leong B.（NUS）. *Containing the Cambrian Explosion in QUIC Congestion Control*. ACM IMC, 2023. [PDF](https://www.comp.nus.edu.sg/~bleong/publications/imc2023-quic.pdf)（不同开源 QUIC 栈实现差异。）

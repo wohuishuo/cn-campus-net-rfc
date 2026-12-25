@@ -52,3 +52,9 @@ systemctl is-active proxy-deadman.service || true
 1. **互斥与边界竞态**（#178, #179）：`swap.sh` 与 `rollback.sh` 须共用全局排他 `flock` 锁；`rollback.sh` 首步须清理未结束的切换进程树。撤防时除执行 `systemctl stop proxy-deadman.timer` 外，还须校验 `proxy-deadman.service` 未处于激活或运行态。
 2. **高丢包窗口与幂等清理**（#180, #183, #184）：`systemd-run` 应附带 `--collect` 并在布防前执行 `reset-failed`，布防后断言定时器处于 `active` 态。在 `254 ms / 25%` 丢包环境下串行探测 17 个节点容易超过 `180 s`，超时窗口应放宽至 `360–600 s` 并改用有界并发探活。回滚脚本须幂等清理半创建的残留容器并配置重试。
 3. **预检、原子发布与管理面解耦**（#181, #182, #185, #186）：临时容器 `-t` 校验不检查宿主机端口冲突，上线前须比对宿主机监听表。临时订阅文件应在 `umask 077` 下写入非公开暂存目录，再按 Caddy 运行进程身份设置 `0440` 与属主并立即做本地 `HTTP 200` 自检；备份应保留至少 5 个带时间戳与摘要的不可变版本槽，而非单一 `*.orig` 文件。运维端应将服务器 SSH 管理端口与地址置顶设为物理接口 `DIRECT,no-resolve`，使 SSH 脱离代理容器自举。
+
+## 相关论文与标准
+
+- [1] Hayashibara N., Défago X., Yared R., Katayama T.（JAIST）. *The φ Accrual Failure Detector*. IEEE SRDS, 2004. [DOI](https://doi.org/10.1109/RELDIS.2004.1353004)（管理通道探测与超时阈值设计背景。）
+- [2] Harsh V., Meng T., Godfrey P. B., Agrawal K.（UIUC / LBNL）. *Flock: Accurate Network Fault Localization at Scale*. ACM CoNEXT, 2023. [DOI](https://doi.org/10.1145/3595289)（被动遥测与主动探测融合定位故障。）
+- [3] Molero E. C., Vanbever L., Vissicchio S.（ETH Zürich / UCL）. *FAst in-network GraY failure detection for ISPs (FANcY)*. ACM SIGCOMM, 2022. [PDF](https://edgarcosta.ch/docs/sigcomm22_fancy_paper.pdf)（说明为何仅靠 ICMP/单次探活会漏掉局部灰故障。）

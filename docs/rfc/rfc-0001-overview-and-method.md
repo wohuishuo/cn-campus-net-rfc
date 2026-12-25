@@ -100,3 +100,10 @@ python3 scripts/verify_no_secrets.py
 - [RFC Editor](https://www.rfc-editor.org/)
 - 2026-09 基线数据：`data/2026-09/baseline.json`、`data/2026-09/directional.json`
 - 2026-12 多节点四路径基线：`data/2026-12/v3-p0-17nodes.json`
+
+## 相关论文与标准
+
+- [1] Zhuang S., Wang J. H., Wang J., Zhang P.（清华大学 / 北邮）. *Understanding the latency to visit websites in China: an infrastructure perspective*. Computer Networks, 2020. [PDF](https://jessiehuiwang.github.io/files/2020CN_MeasureChina.pdf)（将访问延迟拆解为 DNS、链路与出口段的测量依据。）
+- [2] Shmeis Z., Abdullah M., Nikolopoulos P., Argyraki K., Choffnes D., Gill P.（EPFL / Northeastern / Google）. *Localizing Traffic Differentiation (WeHeY)*. ACM IMC, 2023. [DOI](https://doi.org/10.1145/3618257.3624809)（区分接入网本地限速与上游跨网限速的方法与 `>20%` 丢包失效边界。）
+- [3] Li F., Choffnes D., Mislove A., Niaki A. A., Gill P.（Northeastern / UMass）. *A large-scale analysis of deployed traffic differentiation practices*. ACM SIGCOMM, 2019. [PDF](https://www.khoury.northeastern.edu/home/amislove/publications/Differentiation-SIGCOMM.pdf)
+- [4] Arp D., Quiring E., Pendlebury F., Warnecke A., Pierazzi F., Wressnegger C., Cavallaro L., Rieck K. *Dos and Don'ts of Machine Learning in Computer Security*. USENIX Security, 2022. [PDF](https://www.usenix.org/system/files/sec22-arp.pdf)（避免采样偏差与基准率谬误的评测准则。）

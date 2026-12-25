@@ -83,3 +83,11 @@ proxy-groups:
 ## 5. References
 
 - [`data/2026-12/v3-p0-17nodes.json`](../data/2026-12/v3-p0-17nodes.json)
+
+## 相关论文与标准
+
+- [1] Xue D., Kallitsis M., Houmansadr A., Ensafi R.（UMich / UMass / Merit）. *Fingerprinting Obfuscated Proxy Traffic with Encapsulated TLS Handshakes*. USENIX Security, 2024. [PDF](https://www.usenix.org/system/files/usenixsecurity24-xue-fingerprinting.pdf)（分析 SS/VMess/VLESS/Trojan 嵌套 TLS 握手与复用对流特征的影响。）
+- [2] Xue D., Stanley R., Kumar P., Ensafi R.（UMich）. *The Discriminative Power of Cross-layer RTTs in Fingerprinting Proxy Traffic*. NDSS, 2025. [PDF](https://www.ndss-symposium.org/wp-content/uploads/2025-966-paper.pdf)（对比传输层 RTT 与端到端应用层 RTT 差异。）
+- [3] Zhang X., Jin S., He Y., Mao Z. M., Hassan A., Qian F., Zhang Z.-L.（UMich / USC / UMN）. *QUIC is not Quick Enough over Fast Internet*. ACM WWW, 2024. [arXiv](https://arxiv.org/abs/2310.09423)（高速链路上用户态 QUIC 与内核 TCP 的开销边界。）
+- [4] Muthuraj N., Eghbal N., Lu P.（University of Alberta）. *Replication: "Taking a long look at QUIC"*. ACM IMC, 2024. [DOI](https://doi.org/10.1145/3646547.3688453)（抖动乱序下 QUICv1 NACK、CUBIC 与 BBR 的对比。）
+- [5] IETF. *RFC 9000: QUIC*, 2021. [RFC 9000](https://www.rfc-editor.org/info/rfc9000) · *RFC 9002: QUIC Loss Detection and Congestion Control*, 2021. [RFC 9002](https://www.rfc-editor.org/info/rfc9002)

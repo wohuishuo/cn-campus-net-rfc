@@ -145,3 +145,4 @@ JP-MOBILE (select)
 - [1] Hayashibara N., Défago X., Yared R., Katayama T.（JAIST）. *The φ Accrual Failure Detector*. IEEE SRDS, 2004. [DOI](https://doi.org/10.1109/RELDIS.2004.1353004)（连续怀疑度故障检测模型，用于对照固定超时探测。）
 - [2] Zohaib A., Zao Q., Sippe J., Alaraj A., Houmansadr A., Durumeric Z., Wustrow E.（UMass / GFW Report / Stanford / CU Boulder）. *Exposing and Circumventing SNI-based QUIC Censorship of the Great Firewall of China*. USENIX Security, 2025. [PDF](https://www.usenix.org/system/files/usenixsecurity25-zohaib.pdf)（说明为何移动端需在 UDP/QUIC 之外保留独立直连 TCP 备用节点。）
 - [3] 上游相关缺陷：[MetaCubeX/mihomo#1758](https://github.com/MetaCubeX/mihomo/issues/1758)、[#3337](https://github.com/MetaCubeX/mihomo/issues/3337)（`url-test` 失效锁定）。
+- [4] Mishra A., Leong B.（NUS）. *Containing the Cambrian Explosion in QUIC Congestion Control*. ACM IMC, 2023. [PDF](https://www.comp.nus.edu.sg/~bleong/publications/imc2023-quic.pdf)（不同 QUIC 协议实现吞吐差距大，不能只靠 0 字节延迟选路。）

@@ -99,3 +99,5 @@ dns:
 - [1] Zhuang S., Wang J. H., Wang J., Zhang P.（清华大学 / 北邮）. *Understanding the latency to visit websites in China: an infrastructure perspective*. Computer Networks, 2020. [PDF](https://jessiehuiwang.github.io/files/2020CN_MeasureChina.pdf)（DNS 解析是国内访问总延迟中占比最大的单项因素。）
 - [2] Li F., Choffnes D., Mislove A., Niaki A. A., Gill P.（Northeastern / UMass）. *A large-scale analysis of deployed traffic differentiation practices*. ACM SIGCOMM, 2019. [PDF](https://www.khoury.northeastern.edu/home/amislove/publications/Differentiation-SIGCOMM.pdf)（运营商固定速率与突发后延迟限速的测量依据。）
 - [3] 完整论文目录见 [RFC 0015](rfc-0015-academic-research-dpi-qos.md)。
+- [4] Tahir A., Mittal R., Goyal P., Marinos I., Evans M.（UIUC / MSR）. *Efficient Policy-Rich Rate Enforcement with Phantom Queues (BC-PQP)*. ACM SIGCOMM, 2024. [DOI](https://doi.org/10.1145/3651890.3672267)（解释校园网/运营商监管器突发参数对速度波动的影响。）
+- [5] Shmeis Z. et al.（EPFL / Northeastern / Google）. *Localizing Traffic Differentiation (WeHeY)*. ACM IMC, 2023. [DOI](https://doi.org/10.1145/3618257.3624809)

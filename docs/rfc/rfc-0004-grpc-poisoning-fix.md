@@ -109,3 +109,5 @@ CGO_ENABLED=1 go test -race -v -count=1 ./transport/gun/...
 - [1] IETF. *RFC 9218: Extensible Prioritization Scheme for HTTP*, 2022. [RFC 9218](https://www.rfc-editor.org/info/rfc9218)
 - [2] Xiao J., Li Q., Zhao D., Zuo X., Tang W., Jiang Y.（鹏城实验室 / 清华大学深研院）. *Themis: A passive-active hybrid framework with in-network intelligence for lightweight failure localization*. Computer Networks, 2024. [DOI](https://doi.org/10.1016/j.comnet.2024.110836)（被动筛查结合主动确认的故障检测思路。）
 - [3] 上游相关讨论：[MetaCubeX/mihomo#3273](https://github.com/MetaCubeX/mihomo/issues/3273)（缺少 `ping-interval` 导致死连接堆积）。
+- [4] Sander C., Kunze I., Wehrle K.（RWTH Aachen）. *Analyzing the Influence of Resource Prioritization on HTTP/3 HOL Blocking and Performance*. IFIP TMA, 2022. [PDF](https://tma.ifip.org/2022/wp-content/uploads/sites/11/2022/06/tma2022-paper28.pdf)（随机丢包与突发丢包下 H2/H3 队头阻塞差异。）
+- [5] Harsh V., Meng T., Godfrey P. B., Agrawal K.（UIUC / LBNL）. *Flock: Accurate Network Fault Localization at Scale*. ACM CoNEXT, 2023. [DOI](https://doi.org/10.1145/3595289)
