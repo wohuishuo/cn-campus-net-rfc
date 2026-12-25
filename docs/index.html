@@ -27,9 +27,9 @@
         </div>
       </nav>
       <div class="hero">
-        <h1>中国校园网与跨境代理<br>故障排查文档（RFC）</h1>
+        <h1>校园网用 Clash 慢、卡、老掉线？<br>直接按你的问题点进去就行</h1>
         <p>
-          按 <a href="https://www.rfc-editor.org/" target="_blank" rel="noopener noreferrer">RFC Editor</a> 编号整理的 Clash / Mihomo 排障参考。每篇直接给症状、原因和配置写法，底部附脱敏 JSON 和文献链接。
+          这里是整理给同学和自建用户的排障手册：每个常见问题都直接写了<strong>原因、怎么改、实测前后对比</strong>，下面附配置模板、避坑清单和脱敏原始数据（参考 <a href="https://www.rfc-editor.org/" target="_blank" rel="noopener noreferrer">RFC Editor</a> 排版）。
         </p>
         <form class="search-row" onsubmit="event.preventDefault();">
           <input id="q" class="search-input" type="search" placeholder="搜索编号、症状或协议（如 Brutal、bbr_meta_v1、gRPC、url-test、DNS、凌晨）" aria-label="搜索 RFC">
@@ -51,28 +51,63 @@
 
   <main class="main">
     <div class="container">
-      <div class="quick-grid">
-        <a class="qcard" href="reader.html?doc=rfc/rfc-0005-hysteria2-brutal.md">
-          <div class="qcard-label">RFC 0005 · 下载慢</div>
-          <div class="qcard-val">3.8 → 34 Mbps</div>
-          <div class="qcard-desc">Hysteria2 开启 Brutal 协商后实测</div>
+      <section class="router-section" aria-label="按问题查找">
+        <div class="router-head">
+          <h2 class="section-title">你遇到的是哪种情况？（点卡片直接看解法）</h2>
+          <span class="router-sub">每篇开头 5 行就是答案和配置代码</span>
+        </div>
+        <div class="symptom-grid">
+          <a class="scard" href="reader.html?doc=rfc/rfc-0005-hysteria2-brutal.md">
+            <div class="scard-q">下载 / 看视频很慢（只有几 Mbps）</div>
+            <div class="scard-fix">Hysteria2 服务端允许协商并开启 Brutal，注意速率单位必须写大写 <code>Mbps</code>。</div>
+            <div class="scard-foot"><span class="scard-num">RFC 0005</span><span class="scard-result">3.8 → 34 Mbps</span></div>
+          </a>
+          <a class="scard" href="reader.html?doc=rfc/rfc-0014-v7-mtu-tuic-bbrv1.md">
+            <div class="scard-q">上传慢、传大文件一直卡着</div>
+            <div class="scard-fix">TUIC 客户端把 <code>congestion-controller</code> 从默认的 <code>bbr</code> 改成 <code>bbr_meta_v1</code>。</div>
+            <div class="scard-foot"><span class="scard-num">RFC 0014</span><span class="scard-result">11.5 → 38.7 Mbps</span></div>
+          </a>
+          <a class="scard" href="reader.html?doc=rfc/rfc-0004-grpc-poisoning-fix.md">
+            <div class="scard-q">时不时连接超时、小包通大包断</div>
+            <div class="scard-fix">gRPC 节点加上 <code>max-connections: 2</code> 和 <code>ping-interval: 15</code>，避免复用坏连接。</div>
+            <div class="scard-foot"><span class="scard-num">RFC 0004</span><span class="scard-result">失败 5/5 → 全通</span></div>
+          </a>
+          <a class="scard" href="reader.html?doc=rfc/rfc-0002-campus-wifi-and-dns.md">
+            <div class="scard-q">微信、B站、百度也跟着变慢</div>
+            <div class="scard-fix">国内域名规则太少绕行了海外；补齐直连规则，DNS 改用国内 IP-DoH。</div>
+            <div class="scard-foot"><span class="scard-num">RFC 0002</span><span class="scard-result">260 → 13 ms</span></div>
+          </a>
+          <a class="scard" href="reader.html?doc=rfc/rfc-0006-routing-groups-trap.md">
+            <div class="scard-q">手机换个 Wi-Fi 直接没网 / 误切慢节点</div>
+            <div class="scard-fix">手机配置别只放 UDP 节点，加直连 TCP 备用；不同速度协议用 <code>fallback</code>。</div>
+            <div class="scard-foot"><span class="scard-num">RFC 0006</span><span class="scard-result">0% → 100% 连通</span></div>
+          </a>
+          <a class="scard" href="reader.html?doc=rfc/rfc-0007-vps-routing-and-ipv6.md">
+            <div class="scard-q">延迟死活 250ms、半夜开始卡顿</div>
+            <div class="scard-fix">用 <code>mtr</code> 查是不是回程绕路丢包；区分本地 Wi-Fi、VPS 和跨境运营商问题。</div>
+            <div class="scard-foot"><span class="scard-num">RFC 0007</span><span class="scard-result">定位绕路/丢包</span></div>
+          </a>
+        </div>
+      </section>
+
+      <nav class="where-bar" aria-label="快捷入口">
+        <a class="witem" href="https://github.com/wohuishuo/cn-campus-net-rfc/tree/main/configs" target="_blank" rel="noopener noreferrer">
+          <strong>直接抄配置模板</strong>
+          <span>桌面版 / 手机版零密钥模板与自检命令</span>
         </a>
-        <a class="qcard" href="reader.html?doc=rfc/rfc-0014-v7-mtu-tuic-bbrv1.md">
-          <div class="qcard-label">RFC 0014 · 上传慢</div>
-          <div class="qcard-val">11.5 → 38.7 Mbps</div>
-          <div class="qcard-desc">TUIC 客户端改用 bbr_meta_v1</div>
+        <a class="witem" href="reader.html?doc=rfc/rfc-0009-negative-results.md">
+          <strong>这些参数别乱调</strong>
+          <span>11 个实测越调越慢或无效的常见做法</span>
         </a>
-        <a class="qcard" href="reader.html?doc=rfc/rfc-0004-grpc-poisoning-fix.md">
-          <div class="qcard-label">RFC 0004 · gRPC 超时</div>
-          <div class="qcard-val">失败 5/5 → 全通</div>
-          <div class="qcard-desc">加连接池和心跳，不再复用坏连接</div>
+        <a class="witem" href="https://github.com/wohuishuo/personal-proxy-setup" target="_blank" rel="noopener noreferrer">
+          <strong>自己搭一台 VPS</strong>
+          <span>配套的一键部署脚本与访客隔离门户</span>
         </a>
-        <a class="qcard" href="reader.html?doc=rfc/rfc-0002-campus-wifi-and-dns.md">
-          <div class="qcard-label">RFC 0002 · 国内站慢</div>
-          <div class="qcard-val">260 → 13 ms</div>
-          <div class="qcard-desc">直连国内域名，DNS 改用 IP-DoH</div>
+        <a class="witem" href="#series">
+          <strong>看全部 15 篇文档</strong>
+          <span>按编号浏览、搜索缺陷 / 协议 / 论文</span>
         </a>
-      </div>
+      </nav>
 
       <div id="series" class="toolbar">
         <div class="toolbar-left">

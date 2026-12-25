@@ -228,7 +228,98 @@ a:hover { color: var(--link-hov); text-decoration: underline; }
 /* ---- Main ---- */
 .main { padding: 28px 0 56px; }
 
-/* ---- Quick KPI row (always fits inside 1060px cleanly) ---- */
+/* ---- Stranger-friendly symptom router grid ---- */
+.router-section { margin-bottom: 30px; }
+.router-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.router-sub { font-size: 13px; color: var(--subtle); }
+.symptom-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.scard {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 18px;
+  transition: border-color .15s, background .15s, transform .12s;
+}
+.scard:hover {
+  border-color: #3b6fb0;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+[data-theme="dark"] .scard:hover { background: #152138; }
+.scard-q {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.35;
+}
+.scard-fix {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.scard-foot {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.scard-num {
+  font-family: var(--font-mono);
+  color: var(--link);
+  font-weight: 600;
+}
+.scard-result {
+  color: var(--ok-fg);
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-bd);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---- 3-second directory strip ---- */
+.where-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 30px;
+}
+.witem {
+  min-width: 0;
+  background: var(--blue-50);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color .15s;
+}
+.witem:hover { border-color: #3b6fb0; text-decoration: none; }
+.witem strong { font-size: 13.5px; color: var(--text); }
+.witem span { font-size: 12px; color: var(--muted); }
+
+/* ---- Quick KPI row (kept for compatibility) ---- */
 .quick-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -488,9 +579,13 @@ a:hover { color: var(--link-hov); text-decoration: underline; }
 }
 
 @media (max-width: 900px) {
+  .symptom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .where-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 680px) {
+  .symptom-grid { grid-template-columns: 1fr; }
+  .where-bar { grid-template-columns: 1fr; }
   .quick-grid { grid-template-columns: 1fr; }
   .rfc-row { grid-template-columns: 1fr; gap: 8px; }
   .rfc-side { flex-direction: row; align-items: center; justify-content: space-between; }
