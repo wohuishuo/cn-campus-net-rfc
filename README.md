@@ -1,6 +1,6 @@
 # cn-campus-net-rfc
 
-在线目录：[https://wohuishuo.github.io/cn-campus-net-rfc/](https://wohuishuo.github.io/cn-campus-net-rfc/)  
+在线目录：[https://wohuishuo.github.io/cn-campus-net-rfc/](https://wohuishuo.github.io/cn-campus-net-rfc/)（[English](README.en.md) · [English Site](https://wohuishuo.github.io/cn-campus-net-rfc/en/)）  
 配套部署脚本：[https://github.com/wohuishuo/personal-proxy-setup](https://github.com/wohuishuo/personal-proxy-setup)
 
 面向中国校园网和丢包跨境链路的 Clash / Mihomo 故障排查与配置参考文档，按 RFC 编号整理。每篇先给症状、原因和可直接复制的配置或命令，再附测试数据和原始 JSON 链接。

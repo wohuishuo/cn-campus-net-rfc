@@ -119,6 +119,115 @@ META = {
 }
 
 
+META_EN = {
+    'RFC 0001': {
+        'short_title': 'Troubleshooting Order & Four Measurement Paths',
+        'summary': 'Lookup table by symptom; separate direct, VPS-exit, raw-path, and tunnel tests.',
+        'badge': 'Overview',
+        'kind': 'bcp',
+        'tags': ['cheatsheet', 'methodology'],
+    },
+    'RFC 0002': {
+        'short_title': 'Campus Wi-Fi DNS & Domestic Direct Routing',
+        'summary': 'Use domestic IP-DoH when UDP/53 is blocked and inline rules for direct traffic.',
+        'badge': 'Config Guide',
+        'kind': 'live',
+        'tags': ['DNS', 'IP-DoH', 'routing'],
+    },
+    'RFC 0003': {
+        'short_title': '17-Node Benchmarks & Shared Dependencies',
+        'summary': 'Cold/warm latency, throughput, and shared first-hop dependencies across 17 nodes.',
+        'badge': 'Benchmarks',
+        'kind': 'info',
+        'tags': ['nodes', 'latency'],
+    },
+    'RFC 0004': {
+        'short_title': 'gRPC Failed-Connection Reuse & 5 s Handshake Timeout',
+        'summary': 'Add max-connections: 2 and ping-interval: 15 under grpc-opts; includes opt-in Go patch.',
+        'badge': 'Config + Patch',
+        'kind': 'exp',
+        'tags': ['gRPC', 'gun.go', 'Go patch'],
+    },
+    'RFC 0005': {
+        'short_title': 'Hysteria2 Brutal Configuration & Rate Sweep',
+        'summary': 'Server bandwidth negotiation, uppercase Mbps syntax, and sweep results under loss.',
+        'badge': 'Config Guide',
+        'kind': 'live',
+        'tags': ['Hysteria2', 'Brutal'],
+    },
+    'RFC 0006': {
+        'short_title': 'url-test vs. fallback Groups & Mobile TCP Backup',
+        'summary': 'Use layered fallback for unequal protocols and keep a direct TCP node on mobile.',
+        'badge': 'Config Guide',
+        'kind': 'live',
+        'tags': ['fallback', 'mobile'],
+    },
+    'RFC 0007': {
+        'short_title': 'Cross-Border Routing, IPv6 & Peak-Hour Changes',
+        'summary': 'Compare CT/CU/CM/CERNET2 return paths via mtr and log the 21:29 41%-loss capture.',
+        'badge': 'Observations',
+        'kind': 'info',
+        'tags': ['MTR', 'IPv6', 'peak-hour'],
+    },
+    'RFC 0008': {
+        'short_title': 'Safe Container Restarts & Timed Rollback via SSH',
+        'summary': 'Detach rebuilds with systemd-run after arming a 180 s auto-rollback timer.',
+        'badge': 'Ops Guide',
+        'kind': 'live',
+        'tags': ['systemd', 'rollback'],
+    },
+    'RFC 0009': {
+        'short_title': 'Negative Results & Ineffective Configurations',
+        'summary': '11 measured tweaks that did not improve throughput or caused regressions.',
+        'badge': 'Avoid List',
+        'kind': 'info',
+        'tags': ['negative-results', 'avoid'],
+    },
+    'RFC 0010': {
+        'short_title': 'Change & Measurement Log (2026-09 to 2026-12)',
+        'summary': 'Chronological table of 28 sanitized JSON captures, changes, and untested items.',
+        'badge': 'Changelog',
+        'kind': 'info',
+        'tags': ['timeline', 'JSON'],
+    },
+    'RFC 0011': {
+        'short_title': 'Known Client Bugs & Security Advisories',
+        'summary': 'Issues and workarounds across Mihomo, Hysteria2, Xray, sing-box, FlClash, and Clash Mi.',
+        'badge': 'Known Bugs',
+        'kind': 'info',
+        'tags': ['Issue', 'CVE', 'FlClash'],
+    },
+    'RFC 0012': {
+        'short_title': 'Protocol & Congestion Control Comparison',
+        'summary': 'Compare Mieru, ShadowQUIC, TrustTunnel, XHTTP, AnyTLS, and BBR/CUBIC/Brutal.',
+        'badge': 'Protocols',
+        'kind': 'info',
+        'tags': ['Mieru', 'XHTTP', 'AnyTLS'],
+    },
+    'RFC 0013': {
+        'short_title': 'Common Causes, Midnight Drops & Bad Advice',
+        'summary': '5 causes of overnight drops, ISP differences, and misleading community tips.',
+        'badge': 'Field Notes',
+        'kind': 'info',
+        'tags': ['midnight', 'myths'],
+    },
+    'RFC 0014': {
+        'short_title': 'TUIC bbr_meta_v1 & Hysteria2 udp-mtu Tests',
+        'summary': 'Client bbr_meta_v1 boosts upload (with DL erratum); keep HY2 udp-mtu at 1197.',
+        'badge': 'Benchmarks',
+        'kind': 'live',
+        'tags': ['TUIC', 'BBRv1', 'udp-mtu'],
+    },
+    'RFC 0015': {
+        'short_title': 'Peer-Reviewed Literature Survey',
+        'summary': '2019–2026 papers on traffic classification, probing, policing, CERNET2, and CC.',
+        'badge': 'Bibliography',
+        'kind': 'info',
+        'tags': ['papers', 'DPI', 'QoS'],
+    },
+}
+
+
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -135,39 +244,18 @@ def _parse_date(txt: str) -> str:
     return '2026-12'
 
 
-def _stamp_asset_versions() -> tuple[str, str]:
-    docs = ROOT / 'docs'
-    css_ver = _sha256(docs / 'rfc.css')[:8]
-    idx_ver = _sha256(docs / 'rfc-index.json')[:8]
-    css_re = re.compile(r'href="rfc\.css(?:\?v=[0-9a-f]{8})?"')
-    idx_re = re.compile(r"fetch\('rfc-index\.json(?:\?v=[0-9a-f]{8})?'")
-
-    for html_name in ('index.html', 'reader.html'):
-        p = docs / html_name
-        if not p.exists():
-            continue
-        text = p.read_text(encoding='utf-8')
-        updated = css_re.sub(f'href="rfc.css?v={css_ver}"', text)
-        if html_name == 'index.html':
-            updated = idx_re.sub(f"fetch('rfc-index.json?v={idx_ver}'", updated)
-        if updated != text:
-            p.write_text(updated, encoding='utf-8')
-    return css_ver, idx_ver
-
-
-def main() -> None:
-    docs_rfc = ROOT / 'docs' / 'rfc'
-    docs_rfc.mkdir(parents=True, exist_ok=True)
-    src_files = sorted(p for p in (ROOT / 'rfc').glob('rfc-*.md') if VALID_RFC_NAME.match(p.name))
+def _sync_and_build(src_dir: Path, dst_dir: Path, meta: dict[str, dict], out_json: Path, default_badge: str) -> int:
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    src_files = sorted(p for p in src_dir.glob('rfc-*.md') if VALID_RFC_NAME.match(p.name))
     src_names = {p.name for p in src_files}
-    for old in docs_rfc.glob('rfc-*.md'):
+    for old in dst_dir.glob('rfc-*.md'):
         if old.name not in src_names:
             old.unlink()
     for p in src_files:
-        dst = docs_rfc / p.name
+        dst = dst_dir / p.name
         shutil.copy2(p, dst)
         if _sha256(p) != _sha256(dst):
-            raise RuntimeError(f'Mirror SHA-256 mismatch: {p.name}')
+            raise RuntimeError(f'Mirror SHA-256 mismatch: {p.relative_to(ROOT)}')
 
     items = []
     for p in src_files:
@@ -176,23 +264,62 @@ def main() -> None:
         m_cat = re.search(r'Category:\s*([^\n]+?)(?:\s{2,}.*)?$', txt, re.M)
         m_title = re.search(r'^#\s*RFC\s+\d+:\s*(.+)$', txt, re.M)
         rid = f"RFC {int(m_id.group(1)):04d}" if m_id else p.stem
-        info = META.get(rid, {})
+        info = meta.get(rid, {})
         items.append({
             'id': rid,
             'title': info.get('short_title') or (m_title.group(1).strip() if m_title else p.stem),
             'full_title': m_title.group(1).strip() if m_title else p.stem,
             'category': m_cat.group(1).strip() if m_cat else 'Informational',
-            'badge': info.get('badge', '文档'),
+            'badge': info.get('badge', default_badge),
             'kind': info.get('kind', 'info'),
             'tags': info.get('tags', []),
             'date': _parse_date(txt),
             'path': p.relative_to(ROOT).as_posix(),
             'summary': info.get('summary', ''),
         })
-    out = ROOT / 'docs' / 'rfc-index.json'
-    out.write_text(json.dumps(items, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-    css_ver, idx_ver = _stamp_asset_versions()
-    print(f'BUILT_RFC_INDEX={len(items)} items (mirror SHA-256 verified, css={css_ver}, idx={idx_ver}) -> {out}')
+    out_json.write_text(json.dumps(items, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    return len(items)
+
+
+def _stamp_asset_versions() -> tuple[str, str, str]:
+    docs = ROOT / 'docs'
+    css_ver = _sha256(docs / 'rfc.css')[:8]
+    idx_ver = _sha256(docs / 'rfc-index.json')[:8]
+    en_idx_path = docs / 'rfc-index.en.json'
+    en_idx_ver = _sha256(en_idx_path)[:8] if en_idx_path.exists() else ''
+
+    css_re = re.compile(r'href="((?:\.\./)?rfc\.css)(?:\?v=[0-9a-f]{8})?"')
+    idx_re = re.compile(r"fetch\('rfc-index\.json(?:\?v=[0-9a-f]{8})?'")
+    en_idx_re = re.compile(r"fetch\('\.\./rfc-index\.en\.json(?:\?v=[0-9a-f]{8})?'")
+
+    targets = [
+        docs / 'index.html',
+        docs / 'reader.html',
+        docs / 'en' / 'index.html',
+    ]
+    for p in targets:
+        if not p.exists():
+            continue
+        text = p.read_text(encoding='utf-8')
+        updated = css_re.sub(rf'href="\1?v={css_ver}"', text)
+        if p.name == 'index.html' and p.parent == docs:
+            updated = idx_re.sub(f"fetch('rfc-index.json?v={idx_ver}'", updated)
+        if p.name == 'index.html' and p.parent.name == 'en' and en_idx_ver:
+            updated = en_idx_re.sub(f"fetch('../rfc-index.en.json?v={en_idx_ver}'", updated)
+        if updated != text:
+            p.write_text(updated, encoding='utf-8')
+    return css_ver, idx_ver, en_idx_ver
+
+
+def main() -> None:
+    docs = ROOT / 'docs'
+    zh_count = _sync_and_build(ROOT / 'rfc', docs / 'rfc', META, docs / 'rfc-index.json', '文档')
+    en_src = ROOT / 'rfc' / 'en'
+    en_count = 0
+    if en_src.exists():
+        en_count = _sync_and_build(en_src, docs / 'rfc' / 'en', META_EN, docs / 'rfc-index.en.json', 'Doc')
+    css_ver, idx_ver, en_idx_ver = _stamp_asset_versions()
+    print(f'BUILT_RFC_INDEX zh={zh_count} en={en_count} (mirror SHA-256 verified, css={css_ver}, idx={idx_ver}, en_idx={en_idx_ver})')
 
 
 if __name__ == '__main__':

@@ -13,11 +13,12 @@
   <header class="masthead">
     <div class="container">
       <nav class="nav" aria-label="Primary">
-        <a class="brand" href="./">CN-Campus-Net <span>RFC</span></a>
+        <a id="brandLink" class="brand" href="./">CN-Campus-Net <span>RFC</span></a>
         <div class="nav-links">
-          <a href="./">← 返回目录</a>
+          <a id="backLink" href="./">← 返回目录</a>
           <a id="ghRaw" href="https://github.com/wohuishuo/cn-campus-net-rfc" target="_blank" rel="noopener noreferrer">GitHub 原文</a>
-          <a href="https://github.com/wohuishuo/personal-proxy-setup" target="_blank" rel="noopener noreferrer">VPS 部署脚本</a>
+          <a id="ppsLink" href="https://github.com/wohuishuo/personal-proxy-setup" target="_blank" rel="noopener noreferrer">VPS 部署脚本</a>
+          <a id="langSwitch" href="./">English</a>
           <button id="themeBtn" class="theme-btn" type="button" aria-label="切换深浅色">浅色</button>
         </div>
       </nav>
@@ -31,14 +32,78 @@
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js" integrity="sha384-H+hy9ULve6xfxRkWIh/YOtvDdpXgV2fmAGQkIDTxIgZwNoaoBal14Di2YTMR6MzR" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js" integrity="sha384-eEu5CTj3qGvu9PdJuS+YlkNi7d2XxQROAFYOr59zgObtlcux1ae1Il3u7jvdCSWu" crossorigin="anonymous"></script>
   <script>
+    const params = new URLSearchParams(location.search);
+    const rawDocParam = params.get('doc') || '';
+    const isEn = params.get('lang') === 'en' || rawDocParam.startsWith('rfc/en/');
+    const doc = rawDocParam || (isEn ? 'rfc/en/rfc-0001-overview-and-method.md' : 'rfc/rfc-0001-overview-and-method.md');
+    const validDocRe = /^rfc\/(?:en\/)?rfc-\d{4}-[a-z0-9-]+\.md$/;
+
     const root = document.documentElement;
+    root.lang = isEn ? 'en' : 'zh-CN';
     const saved = localStorage.getItem('rfc-theme');
     root.setAttribute('data-theme', saved || 'dark');
-    document.getElementById('themeBtn').addEventListener('click', () => {
+
+    const themeBtn = document.getElementById('themeBtn');
+    function syncThemeLabel() {
+      const dark = root.getAttribute('data-theme') === 'dark';
+      themeBtn.textContent = isEn ? (dark ? 'Light' : 'Dark') : (dark ? '浅色' : '深色');
+    }
+    syncThemeLabel();
+    themeBtn.addEventListener('click', () => {
       const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
       localStorage.setItem('rfc-theme', next);
+      syncThemeLabel();
     });
+
+    const i18n = isEn ? {
+      home: 'en/',
+      back: '← Index',
+      ghRaw: 'GitHub Source',
+      pps: 'VPS Setup',
+      langLabel: '中文',
+      loading: 'Loading RFC document…',
+      invalid: 'Invalid RFC path.',
+      portalErr: 'Detected an HTML captive portal instead of Markdown. Complete network sign-in or read on GitHub: ',
+      loadErr: 'Failed to load document. View it on GitHub: ',
+      offlineNote: 'Note: Markdown renderer CDN is unavailable or blocked. Showing plain text safely.',
+      renderErr: 'Note: Markdown rendering failed. Showing plain text safely.',
+      toggleAria: 'Toggle color theme',
+    } : {
+      home: './',
+      back: '← 返回目录',
+      ghRaw: 'GitHub 原文',
+      pps: 'VPS 部署脚本',
+      langLabel: 'English',
+      loading: '正在加载 RFC 文档…',
+      invalid: '无效的 RFC 文档路径。',
+      portalErr: '检测到网络返回了 HTML 门户/认证页而非 Markdown 正文，请完成网络认证或前往 GitHub 查看：',
+      loadErr: '未能加载文档，请前往 GitHub 查看：',
+      offlineNote: '注意：Markdown 渲染库离线或被当前网络拦截，已安全降级为纯文本展示。',
+      renderErr: '注意：Markdown 渲染异常，已安全降级为纯文本展示。',
+      toggleAria: '切换深浅色',
+    };
+
+    document.getElementById('brandLink').href = i18n.home;
+    document.getElementById('backLink').href = i18n.home;
+    document.getElementById('backLink').textContent = i18n.back;
+    document.getElementById('ghRaw').textContent = i18n.ghRaw;
+    document.getElementById('ppsLink').textContent = i18n.pps;
+    themeBtn.setAttribute('aria-label', i18n.toggleAria);
+
+    const langSwitch = document.getElementById('langSwitch');
+    langSwitch.textContent = i18n.langLabel;
+    if (validDocRe.test(doc)) {
+      const fileName = doc.split('/').pop();
+      const targetDoc = isEn ? `rfc/${fileName}` : `rfc/en/${fileName}`;
+      langSwitch.href = isEn
+        ? `reader.html?doc=${encodeURIComponent(targetDoc)}`
+        : `reader.html?lang=en&doc=${encodeURIComponent(targetDoc)}`;
+    } else {
+      langSwitch.href = isEn ? './' : 'en/';
+    }
+
+    document.getElementById('content').textContent = i18n.loading;
 
     function looksLikeHtmlPortal(contentType, body) {
       const ct = (contentType || '').toLowerCase();
@@ -76,11 +141,12 @@
 
     function rewriteLinks(el, currentDoc) {
       const baseUrl = `https://example.invalid/${currentDoc}`;
-      const internalRe = /^(?:\.\/|rfc\/)?(rfc-\d{4}-[a-z0-9-]+\.md)(#.*)?$/;
+      const rfcPrefix = currentDoc.startsWith('rfc/en/') ? 'rfc/en/' : 'rfc/';
+      const langQ = rfcPrefix === 'rfc/en/' ? 'lang=en&' : '';
+      const internalRe = /^(?:\.\/|rfc\/(?:en\/)?)?(rfc-\d{4}-[a-z0-9-]+\.md)(#.*)?$/;
       el.querySelectorAll('a[href]').forEach(a => {
         const h = (a.getAttribute('href') || '').trim();
         if (!h) return;
-        // Strip unsafe pseudo-protocols defensively even after DOMPurify
         if (/^(?:javascript|vbscript|data):/i.test(h)) {
           a.removeAttribute('href');
           return;
@@ -89,7 +155,7 @@
         const m = internalRe.exec(h);
         if (m) {
           const frag = m[2] || '';
-          a.setAttribute('href', `reader.html?doc=${encodeURIComponent('rfc/' + m[1])}${frag}`);
+          a.setAttribute('href', `reader.html?${langQ}doc=${encodeURIComponent(rfcPrefix + m[1])}${frag}`);
           a.removeAttribute('target');
           return;
         }
@@ -98,14 +164,14 @@
           a.setAttribute('rel', 'noopener noreferrer');
           return;
         }
-        // Normalize relative paths (including ../ and ../../) safely
         try {
           const resolved = new URL(h, baseUrl);
           if (resolved.origin === 'https://example.invalid') {
             const relPath = resolved.pathname.replace(/^\/+/, '');
-            const rfcMatch = /^rfc\/(rfc-\d{4}-[a-z0-9-]+\.md)$/.exec(relPath);
+            const rfcMatch = /^(rfc\/(?:en\/)?rfc-\d{4}-[a-z0-9-]+\.md)$/.exec(relPath);
             if (rfcMatch) {
-              a.setAttribute('href', `reader.html?doc=${encodeURIComponent(relPath)}${resolved.hash}`);
+              const targetLang = relPath.startsWith('rfc/en/') ? 'lang=en&' : '';
+              a.setAttribute('href', `reader.html?${targetLang}doc=${encodeURIComponent(relPath)}${resolved.hash}`);
               a.removeAttribute('target');
             } else {
               const encoded = relPath.split('/').map(encodeURIComponent).join('/');
@@ -139,14 +205,11 @@
       }
     }
 
-    const params = new URLSearchParams(location.search);
-    const doc = params.get('doc') || 'rfc/rfc-0001-overview-and-method.md';
-    if (!/^rfc\/rfc-\d{4}-[a-z0-9-]+\.md$/.test(doc)) {
-      document.getElementById('content').textContent = 'Invalid RFC path.';
+    if (!validDocRe.test(doc)) {
+      document.getElementById('content').textContent = i18n.invalid;
     } else {
       const gh = `https://github.com/wohuishuo/cn-campus-net-rfc/blob/main/${doc}`;
       document.getElementById('ghRaw').href = gh;
-      // Local mirrored ./rfc/... first (single-source-synced by build_rfc_index.py), raw GitHub fallback
       const tryUrls = [`./${doc}`, `https://raw.githubusercontent.com/wohuishuo/cn-campus-net-rfc/main/${doc}`];
       (async () => {
         const el = document.getElementById('content');
@@ -170,9 +233,7 @@
         }
 
         if (md === null) {
-          el.textContent = portalBlocked
-            ? '检测到网络返回了 HTML 门户/认证页而非 Markdown 正文，请完成网络认证或前往 GitHub 查看：'
-            : '未能加载文档，请前往 GitHub 查看：';
+          el.textContent = portalBlocked ? i18n.portalErr : i18n.loadErr;
           const a = document.createElement('a');
           a.href = gh;
           a.textContent = gh;
@@ -182,13 +243,12 @@
           return;
         }
 
-        // Separate rendering from fetching so offline/blocked CDN still displays full Markdown text
         const canRenderSafeHtml = (
           (typeof marked === 'object' || typeof marked === 'function') && marked !== null && typeof marked.parse === 'function' &&
           (typeof DOMPurify === 'object' || typeof DOMPurify === 'function') && DOMPurify !== null && typeof DOMPurify.sanitize === 'function'
         );
         if (!canRenderSafeHtml) {
-          renderPlainFallback(el, md, '注意：Markdown 渲染库离线或被当前网络拦截，已安全降级为纯文本展示。');
+          renderPlainFallback(el, md, i18n.offlineNote);
           return;
         }
 
@@ -205,7 +265,7 @@
           const h1 = el.querySelector('h1');
           if (h1) document.title = `${h1.textContent} — CN-Campus-Net RFC`;
         } catch {
-          renderPlainFallback(el, md, '注意：Markdown 渲染异常，已安全降级为纯文本展示。');
+          renderPlainFallback(el, md, i18n.renderErr);
         }
       })();
     }

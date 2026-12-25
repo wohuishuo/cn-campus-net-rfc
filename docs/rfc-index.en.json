@@ -1,0 +1,234 @@
+[
+  {
+    "id": "RFC 0001",
+    "title": "Troubleshooting Order & Four Measurement Paths",
+    "full_title": "China Campus Network and Cross-Border Proxy Troubleshooting Guide and Four-Path Measurement Specification",
+    "category": "Best Current Practice",
+    "badge": "Overview",
+    "kind": "bcp",
+    "tags": [
+      "cheatsheet",
+      "methodology"
+    ],
+    "date": "2026-12",
+    "path": "rfc/en/rfc-0001-overview-and-method.md",
+    "summary": "Lookup table by symptom; separate direct, VPS-exit, raw-path, and tunnel tests."
+  },
+  {
+    "id": "RFC 0002",
+    "title": "Campus Wi-Fi DNS & Domestic Direct Routing",
+    "full_title": "China Campus Wi-Fi Characteristics, Anti-Stall DNS, and Zero-Dependency Routing Policy",
+    "category": "Best Current Practice",
+    "badge": "Config Guide",
+    "kind": "live",
+    "tags": [
+      "DNS",
+      "IP-DoH",
+      "routing"
+    ],
+    "date": "2026-12",
+    "path": "rfc/en/rfc-0002-campus-wifi-and-dns.md",
+    "summary": "Use domestic IP-DoH when UDP/53 is blocked and inline rules for direct traffic."
+  },
+  {
+    "id": "RFC 0003",
+    "title": "17-Node Benchmarks & Shared Dependencies",
+    "full_title": "Multi-Protocol Proxy Cold/Warm Connection Measurements and Shared-Dependency Topology Analysis",
+    "category": "Informational",
+    "badge": "Benchmarks",
+    "kind": "info",
+    "tags": [
+      "nodes",
+      "latency"
+    ],
+    "date": "2026-12",
+    "path": "rfc/en/rfc-0003-protocols-and-chains.md",
+    "summary": "Cold/warm latency, throughput, and shared first-hop dependencies across 17 nodes."
+  },
+  {
+    "id": "RFC 0004",
+    "title": "gRPC Failed-Connection Reuse & 5 s Handshake Timeout",
+    "full_title": "Mihomo `gun.go` gRPC Faulty Connection Reuse and 5-Second Handshake Truncation Fix",
+    "category": "Best Current Practice / Experimental",
+    "badge": "Config + Patch",
+    "kind": "exp",
+    "tags": [
+      "gRPC",
+      "gun.go",
+      "Go patch"
+    ],
+    "date": "2026-12",
+    "path": "rfc/en/rfc-0004-grpc-poisoning-fix.md",
+    "summary": "Add max-connections: 2 and ping-interval: 15 under grpc-opts; includes opt-in Go patch."
+  },
+  {
+    "id": "RFC 0005",
+    "title": "Hysteria2 Brutal Configuration & Rate Sweep",
+    "full_title": "Hysteria2 Brutal Congestion Control Negotiation and High-Loss Link Throughput Optimization",
+    "category": "Best Current Practice",
+    "badge": "Config Guide",
+    "kind": "live",
+    "tags": [
+      "Hysteria2",
+      "Brutal"
+    ],
+    "date": "2026-12",
+    "path": "rfc/en/rfc-0005-hysteria2-brutal.md",
+    "summary": "Server bandwidth negotiation, uppercase Mbps syntax, and sweep results under loss."
+  },
+  {
+    "id": "RFC 0006",
+    "title": "url-test vs. fallback Groups & Mobile TCP Backup",
+    "full_title": "Avoiding `url-test` Misrouting, TCP Fallback Ordering, and Tiered Mobile `fallback` Groups",
+    "category": "Best Current Practice",
+    "badge": "Config Guide",
+    "kind": "live",
+    "tags": [
+      "fallback",
+      "mobile"
+    ],
+    "date": "2026-12",
+    "path": "rfc/en/rfc-0006-routing-groups-trap.md",
+    "summary": "Use layered fallback for unequal protocols and keep a direct TCP node on mobile."
+  },
+  {
+    "id": "RFC 0007",
+    "title": "Cross-Border Routing, IPv6 & Peak-Hour Changes",
+    "full_title": "VPS Return-Path Routing, Missing IPv6 Default Routes, and Nighttime Throughput Drops",
+    "category": "Informational",
+    "badge": "Observations",
+    "kind": "info",
+    "tags": [
+      "MTR",
+      "IPv6",
+      "peak-hour"
+    ],
+    "date": "2026-12",
+    "path": "rfc/en/rfc-0007-vps-routing-and-ipv6.md",
+    "summary": "Compare CT/CU/CM/CERNET2 return paths via mtr and log the 21:29 41%-loss capture."
+  },
+  {
+    "id": "RFC 0008",
+    "title": "Safe Container Restarts & Timed Rollback via SSH",
+    "full_title": "Disconnect-Safe Remote Cutover and Deadman Auto-Rollback Timers",
+    "category": "Best Current Practice",
+    "badge": "Ops Guide",
+    "kind": "live",
+    "tags": [
+      "systemd",
+      "rollback"
+    ],
+    "date": "2026-12",
+    "path": "rfc/en/rfc-0008-safe-ops-and-deadman.md",
+    "summary": "Detach rebuilds with systemd-run after arming a 180 s auto-rollback timer."
+  },
+  {
+    "id": "RFC 0009",
+    "title": "Negative Results & Ineffective Configurations",
+    "full_title": "Negative Results and Degraded Configurations (2026-12 Controlled Experiments)",
+    "category": "Informational",
+    "badge": "Avoid List",
+    "kind": "info",
+    "tags": [
+      "negative-results",
+      "avoid"
+    ],
+    "date": "2026-12",
+    "path": "rfc/en/rfc-0009-negative-results.md",
+    "summary": "11 measured tweaks that did not improve throughput or caused regressions."
+  },
+  {
+    "id": "RFC 0010",
+    "title": "Change & Measurement Log (2026-09 to 2026-12)",
+    "full_title": "Change and Measurement Log (2026-09 to 2026-12)",
+    "category": "Informational",
+    "badge": "Changelog",
+    "kind": "info",
+    "tags": [
+      "timeline",
+      "JSON"
+    ],
+    "date": "2026-12",
+    "path": "rfc/en/rfc-0010-changelog-2026-09-12.md",
+    "summary": "Chronological table of 28 sanitized JSON captures, changes, and untested items."
+  },
+  {
+    "id": "RFC 0011",
+    "title": "Known Client Bugs & Security Advisories",
+    "full_title": "Known Defects in Proxy Cores and Clients (Mihomo / Hysteria2 / Xray / sing-box / FlClash / Clash Mi)",
+    "category": "Informational",
+    "badge": "Known Bugs",
+    "kind": "info",
+    "tags": [
+      "Issue",
+      "CVE",
+      "FlClash"
+    ],
+    "date": "2026-12",
+    "path": "rfc/en/rfc-0011-github-known-bugs.md",
+    "summary": "Issues and workarounds across Mihomo, Hysteria2, Xray, sing-box, FlClash, and Clash Mi."
+  },
+  {
+    "id": "RFC 0012",
+    "title": "Protocol & Congestion Control Comparison",
+    "full_title": "Proxy Protocols and Congestion Control Technical Matrix",
+    "category": "Informational",
+    "badge": "Protocols",
+    "kind": "info",
+    "tags": [
+      "Mieru",
+      "XHTTP",
+      "AnyTLS"
+    ],
+    "date": "2026-12",
+    "path": "rfc/en/rfc-0012-protocols-and-cc-matrix.md",
+    "summary": "Compare Mieru, ShadowQUIC, TrustTunnel, XHTTP, AnyTLS, and BBR/CUBIC/Brutal."
+  },
+  {
+    "id": "RFC 0013",
+    "title": "Common Causes, Midnight Drops & Bad Advice",
+    "full_title": "Community Troubleshooting Reference, Overnight Disconnect Taxonomy, and Common Misconfigurations",
+    "category": "Informational",
+    "badge": "Field Notes",
+    "kind": "info",
+    "tags": [
+      "midnight",
+      "myths"
+    ],
+    "date": "2026-12",
+    "path": "rfc/en/rfc-0013-community-myths-and-midnight.md",
+    "summary": "5 causes of overnight drops, ISP differences, and misleading community tips."
+  },
+  {
+    "id": "RFC 0014",
+    "title": "TUIC bbr_meta_v1 & Hysteria2 udp-mtu Tests",
+    "full_title": "Controlled Measurements of TUIC Congestion Control (`bbr_meta_v1`) and Hysteria2 `udp-mtu`",
+    "category": "Best Current Practice",
+    "badge": "Benchmarks",
+    "kind": "live",
+    "tags": [
+      "TUIC",
+      "BBRv1",
+      "udp-mtu"
+    ],
+    "date": "2026-12",
+    "path": "rfc/en/rfc-0014-v7-mtu-tuic-bbrv1.md",
+    "summary": "Client bbr_meta_v1 boosts upload (with DL erratum); keep HY2 udp-mtu at 1197."
+  },
+  {
+    "id": "RFC 0015",
+    "title": "Peer-Reviewed Literature Survey",
+    "full_title": "Literature Survey on Encrypted Traffic Classification, QoS Throttling, and Congestion Control",
+    "category": "Informational",
+    "badge": "Bibliography",
+    "kind": "info",
+    "tags": [
+      "papers",
+      "DPI",
+      "QoS"
+    ],
+    "date": "2026-12",
+    "path": "rfc/en/rfc-0015-academic-research-dpi-qos.md",
+    "summary": "2019–2026 papers on traffic classification, probing, policing, CERNET2, and CC."
+  }
+]
