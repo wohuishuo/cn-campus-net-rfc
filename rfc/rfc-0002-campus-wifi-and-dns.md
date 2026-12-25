@@ -2,40 +2,20 @@
 Campus Network Working Group                                 wohuishuo
 Request for Comments: 0002                                    RelayLab
 Category: Best Current Practice                          December 2026
-Status: ACTIVE (Deployed in Production V6)
+Status: ACTIVE
 ```
 
 # RFC 0002: 中国校园网 Wi-Fi 特征、DNS 防卡顿与零依赖分流策略
 
 ## Abstract
 
-本文记录中国高校校园网 Wi-Fi 在不破解 TLS 前提下的常见限速与策略特征，提供针对外部 UDP/53 封锁的 IP-DoH 方案，以及在不引入任何远程规则集下载源（避免远端拉取失败导致启动卡死）的前提下，将国内访问延迟从 `~260+ ms` 压至 `13.08 ms` 的实操配置。
+本规范针对中国高校校园网阻断外部 UDP/53 及代理规则过少导致国内流量绕行的问题，给出基于国内 IP-DoH 与零远程依赖内嵌规则的 Clash / Mihomo 配置方案。在参考测试环境中，该方案消除了远程规则拉取失败导致的启动卡死，并将国内 `www.baidu.com` TTFB 从 `260 ms+` 降至 `13.08 ms`。
 
-## 1. 实测校园网边界现象
+## 1. 问题、成因与直接配置
 
-在 Windows `WLAN` 网卡直接绑定（绕开宿主机 TUN）测得：
-
-| 探测目标 | 协议 / 端口 | 成功率 | p50 延迟 | 结论 |
-| --- | --- | --- | --- | --- |
-| 国内公共 DNS `223.5.5.5:53` | UDP/53 | `0%` | 超时 | 校园网阻断外部明文 UDP/53 |
-| 国内 IP-DoH `https://223.5.5.5/dns-query` | TCP/443 HTTPS | **`5/5` (100%)** | **`82.89 ms`** | 绕过 UDP/53 封锁的可靠国内解析通道 |
-| 校园 DHCP DNS（`192.0.2.53` 等占位） | 本地 UDP/53 | 可用 | — | 本地内网域名与启动兜底必需 |
-| 直连 `1.1.1.1:443` (`/generate_204`) | TCP/443 HTTPS | `0/5` (`0%`) | 超时 | 不可直接放在 `direct-nameserver` |
-| 直连 `node.example.test:2087` | TCP/2087 HTTPS | `5/5` (100%) | `1400.46 ms` | 跨境直连握手受高 RTT/丢包影响 |
-| 经 V6 分流直连 `www.baidu.com:443` | TCP/443 HTTPS | `1/1` | **`13.08 ms`** | 正确分流后国内访问极快 |
-
-## 2. 不必解密也能对协议限速（令牌桶模型）
-
-校园网无线控制器与网关可仅依据认证用户、SSID、VLAN、方向（上行/下行）与四层协议（TCP/UDP）实施差异化限速（详见 `relay-lab/docs/campus-network.md`）。因此**“同一 Wi-Fi 下 QUIC 明显快于所有直连 TCP”**在工程上完全可能，而无需破解 TLS 内容。
-
-同时注意区分三种完全不同的限制：
-- **Shaping（整形）**：队列缓存、平滑出队，超额后排队延迟飙升。
-- **Policing（监管）**：直接丢包，诱发 TCP 重传与 `cwnd` 塌陷（在 `ss -ti` 中实测直连 TCP 曾塌至 `cwnd=1`、367 次重传）。
-- **射频竞争与共享出口**：AP 信道干扰与晚高峰用户争抢，可导致不同时段吞吐相差数倍。
-
-## 3. 推荐 DNS 与分流配置（零远程依赖）
-
-在 Mihomo / Clash Verge / FlClash 中直接采用内嵌规则（详见 [`configs/desktop-v6-template.yaml`](../configs/desktop-v6-template.yaml)）：
+- **问题**：连接校园网后解析超时或持续转圈；国内站点延迟增加 `260–500 ms`；订阅更新或冷启动时因远程 `rule-providers` 拉取失败而卡死。
+- **成因**：网关阻断外部明文 UDP/53 与直连 `1.1.1.1:443`；规则覆盖不足使国内域名绕行海外代理。
+- **直接配置**（适用于 Mihomo / Clash Verge / FlClash，将下方 `PROXY` 替换为你的代理策略组名称）：
 
 ```yaml
 unified-delay: true
@@ -61,22 +41,55 @@ dns:
     - https://223.5.5.5/dns-query#DIRECT
     - https://223.6.6.6/dns-query#DIRECT
   nameserver:
-    - https://1.1.1.1/dns-query#JP-AUTO
-    - https://8.8.8.8/dns-query#JP-AUTO
+    - https://1.1.1.1/dns-query#PROXY
+    - https://8.8.8.8/dns-query#PROXY
 ```
 
-### 3.1 为什么不默认依赖远程 `rule-providers`
+> 安全加固说明：发布模板 [`configs/desktop-v6-template.yaml`](../configs/desktop-v6-template.yaml) 与 [`configs/mobile-v6-template.yaml`](../configs/mobile-v6-template.yaml) 已在上方基线基础上进一步加固（见第 5 节）。新建配置 SHOULD 优先采用模板中的跨 ASN IP-DoH（`223.5.5.5` + `1.12.12.12`）与 `store-fake-ip: true`，并将 `system` 限定于 `+.edu.cn`。
 
-对于个人与移动端，远程规则集拉取失败常导致配置更新超时、DNS 环路或冷启动异常。V6 采用 **104 条零依赖内嵌规则**（覆盖 `.cn`、`.edu.cn`、`.gov.cn`、腾讯/阿里/字节/B站/网易/京东/美团/知乎/小红书/携程/12306/Apple CN/微软等高频域与私网 CIDR），解析总耗时仅 **`25–32 ms`**。
+## 2. 校园网 DNS 与直连边界实测
 
-## 4. 实测效果
+在 Windows `WLAN` 网卡直接绑定（绕开宿主机 TUN）测得：
 
-- 旧版桌面订阅（21 条规则）：大多数国内域名绕行日本（`+260–500 ms`）。
-- V6 订阅（当时 104 条规则 + `system` + IP-DoH）：`www.baidu.com` TTFB **`13.08 ms`**（`data/2026-12/v6-live-final-fallback.json`），零远程规则故障。
-- **2026-12-25 模板安全加固勘误（#109–#112, #141–#168）**：发布版 `configs/desktop-v6-template.yaml` 与 `mobile-v6-template.yaml` 已更新为 `111` 条规则：移除 `proxy-server-nameserver`/`default-nameserver` 中的明文 `system` 并换用跨 ASN IP-DoH（`223.5.5.5` + `1.12.12.12`）；`+.edu.cn` 独占 `system`；`fake-ip-filter` 改用 `+.lan`/`+.local`/`+.home.arpa`/`+.internal` 并全量对齐国内策略域；启用 `store-fake-ip: true` 并置入 `198.18.0.0/15` 防泄漏拦截；补齐 `100.64.0.0/10` CGNAT 与 IPv6 私网规则；按域名层级降序排列杜绝前缀遮蔽；移除 `microsoft.com`、`cm.steampowered.com`、`mzstatic.com`、`trip.com` 等过宽/裂会话直连域；补齐移动端 OS 门户探测域直连。
+| 探测目标 | 协议 / 端口 | 成功率 | p50 延迟 | 结论 |
+| --- | --- | --- | --- | --- |
+| 国内公共 DNS `223.5.5.5:53` | UDP/53 | `0%` | 超时 | 校园网阻断外部明文 UDP/53 |
+| 国内 IP-DoH `https://223.5.5.5/dns-query` | TCP/443 HTTPS | `5/5` (100%) | `82.89 ms` | 可绕过 UDP/53 封锁的国内解析通道 |
+| 校园 DHCP DNS（`192.0.2.53` 等占位） | 本地 UDP/53 | 可用 | — | 内网域名与校内认证解析所需 |
+| 直连 `1.1.1.1:443` (`/generate_204`) | TCP/443 HTTPS | `0/5` (`0%`) | 超时 | 不可直接放入 `direct-nameserver` |
+| 直连 `node.example.test:2087` | TCP/2087 HTTPS | `5/5` (100%) | `1400.46 ms` | 跨境直连握手受高 RTT 与丢包影响 |
+| 分流直连 `www.baidu.com:443` | TCP/443 HTTPS | `1/1` | `13.08 ms` | 正确分流后国内访问恢复正常 |
 
-## 5. References
+## 3. 限速机制分类
+
+无线控制器与网关可仅依据认证用户、SSID、VLAN、方向（上行/下行）与四层协议（TCP/UDP）实施差异化限速（参见 `relay-lab/docs/campus-network.md`），无需解密 TLS 即可导致“同一 Wi-Fi 下 QUIC 快于直连 TCP”。排查时 SHOULD 区分三类机制：
+
+- **Shaping（整形）**：队列缓存并平滑出队，超额后排队延迟上升。
+- **Policing（监管）**：超额直接丢包，触发 TCP 重传与 `cwnd` 骤降（`ss -ti` 中直连 TCP 曾降至 `cwnd=1`、367 次重传）。
+- **射频竞争与共享出口**：AP 信道干扰与晚高峰用户争抢，可导致不同时段吞吐相差数倍。
+
+## 4. 零远程依赖分流与实测效果
+
+远程 `rule-providers` 拉取失败常导致配置更新超时、DNS 环路或冷启动异常。对于个人与移动端部署，内嵌规则更为稳定：
+
+- 早期精简订阅（21 条规则）：多数国内域名绕行日本代理（增加 `260–500 ms`）。
+- 104 条零依赖内嵌规则基线（覆盖 `.cn`、`.edu.cn`、`.gov.cn`、腾讯/阿里/字节/B站/网易/京东/美团/知乎/小红书/携程/12306/Apple CN/微软等高频域与私网 CIDR）：解析总耗时 `25–32 ms`，`www.baidu.com` TTFB 为 `13.08 ms`（详见 `data/2026-12/v6-live-final-fallback.json` 中的 `cn_baidu_ttfb_ms`）。
+
+## 5. 配置安全加固勘误
+
+发布版模板 `configs/desktop-v6-template.yaml` 与 `configs/mobile-v6-template.yaml` 已更新为 `111` 条内嵌规则，修正了以下基线隐患：
+
+- 移除 `proxy-server-nameserver` 与 `default-nameserver` 中的明文 `system`，改用跨 ASN IP-DoH（`223.5.5.5` + `1.12.12.12`）；仅 `+.edu.cn` 独占 `system`。
+- `fake-ip-filter` 改用 `+.lan`、`+.local`、`+.home.arpa`、`+.internal`，并与国内直连策略域全量对齐。
+- 启用 `store-fake-ip: true`，添加 `198.18.0.0/15` 防泄漏拦截。
+- 补齐 `100.64.0.0/10` CGNAT 与 IPv6 私网直连规则。
+- 规则按域名层级降序排列，避免宽前缀遮蔽子域策略。
+- 移除过宽或易导致会话分裂的直连域名：`microsoft.com`、`cm.steampowered.com`、`mzstatic.com`、`trip.com`。
+- 补齐移动端 OS 门户探测域直连规则。
+
+## 6. References
 
 - `data/2026-12/v3-p0-17nodes.json`（Path A / Path D 原始探测）
-- `data/2026-12/v6-live-final-fallback.json`（实网端到端 `cn_baidu_ttfb_ms`）
+- `data/2026-12/v6-live-final-fallback.json`（`cn_baidu_ttfb_ms` 端到端实测）
+- [`configs/desktop-v6-template.yaml`](../configs/desktop-v6-template.yaml) · [`configs/mobile-v6-template.yaml`](../configs/mobile-v6-template.yaml)
 - [Cisco QoS Policing vs Shaping Overview](https://www.cisco.com/c/en/us/td/docs/routers/ios-xe/quality-of-service/quality-of-service/m_qos-plcshp-oview-0.html)

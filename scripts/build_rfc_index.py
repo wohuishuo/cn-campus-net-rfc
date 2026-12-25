@@ -1,8 +1,4 @@
-"""Build docs/rfc-index.json with crisp scannable Chinese titles, takeaways, short status badges & topic tags.
-
-Single source of truth: mirrors rfc/*.md -> docs/rfc/*.md and verifies SHA-256 identity.
-Enforces strict filename grammar matching docs/reader.html.
-"""
+"""Build docs/rfc-index.json with plain, direct Chinese titles & summaries, and sync rfc/ -> docs/rfc/."""
 from __future__ import annotations
 
 import hashlib
@@ -10,155 +6,139 @@ import json
 from pathlib import Path
 import re
 import shutil
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-VALID_RFC_NAME_RE = re.compile(r'^rfc-\d{4}-[a-z0-9-]+\.md$')
-
-MONTH_MAP = {
-    'january': '01', 'february': '02', 'march': '03', 'april': '04',
-    'may': '05', 'june': '06', 'july': '07', 'august': '08',
-    'september': '09', 'october': '10', 'november': '11', 'december': '12',
-}
+VALID_RFC_NAME = re.compile(r'^rfc-\d{4}-[a-z0-9-]+\.md$')
 
 META = {
     'RFC 0001': {
-        'short_title': '排障总纲与四路径测速法',
-        'summary': '先按症状表对号入座，严格拆开直连 / VPS 出口 / 裸路径 / 端到端 VPN 四条路。',
-        'badge': '必读总纲',
+        'short_title': '排障顺序与四条测试路径',
+        'summary': '按症状表直接找文档；测速时把直连、VPS 出口、裸路径和代理隧道分开。',
+        'badge': '总纲',
         'kind': 'bcp',
-        'tags': ['速查表', '四路径', '有效吞吐'],
+        'tags': ['速查表', '测试方法'],
     },
     'RFC 0002': {
-        'short_title': '校园网 DNS 卡顿与国内直连分流',
-        'summary': '解决 UDP/53 被封与国内绕路；零依赖 104 条规则把百度从 260ms+ 降到 13.08ms。',
-        'badge': '已上线 V6',
+        'short_title': '校园网 DNS 与国内直连分流',
+        'summary': '外部 UDP/53 不通时改用国内 IP-DoH，内嵌国内域名规则直接走直连。',
+        'badge': '配置指南',
         'kind': 'live',
         'tags': ['DNS', 'IP-DoH', '分流'],
     },
     'RFC 0003': {
-        'short_title': '17 节点多协议实测与共同故障点',
-        'summary': '查清只有 9 个真正独立节点、冷连比热复用慢 5 倍，暴露旧手机订阅零 TCP 兜底。',
-        'badge': '基线数据',
+        'short_title': '17 节点实测与共同依赖',
+        'summary': '列出各节点冷连、热复用和上下行数据，标出哪些节点共用了同一第一跳。',
+        'badge': '实测数据',
         'kind': 'info',
-        'tags': ['17节点', '冷连RTO', 'SRLG'],
+        'tags': ['节点对比', '冷连延迟'],
     },
     'RFC 0004': {
-        'short_title': 'gRPC 小包通、大包连环超时（连接中毒）',
-        'summary': '定位 gun.go 单连接不驱逐 + 5s 握手截断；OVH 1M 完成率 0/5 → 4/5（补丁 5/5，影子构建已过 -race）。',
-        'badge': '配置上线 · 影子补丁',
+        'short_title': 'gRPC 故障连接复用与 5 秒握手超时',
+        'summary': '在 grpc-opts 加 max-connections: 2 和 ping-interval: 15；附可选 Go 补丁。',
+        'badge': '配置 + 补丁',
         'kind': 'exp',
         'tags': ['gRPC', 'gun.go', 'Go补丁'],
     },
     'RFC 0005': {
-        'short_title': 'Hysteria2 Brutal 提速（避开 BBR 丢包塌陷）',
-        'summary': '服务端兼容开启 Brutal 后，单流下载 3.77 → 34.06 Mbps，8 并发峰 59M，上传 88–101M。',
-        'badge': '已上线 V6',
+        'short_title': 'Hysteria2 Brutal 配置与速率测试',
+        'summary': '说明服务端带宽协商条件、大写 Mbps 写法和不同目标速率下的实测吞吐。',
+        'badge': '配置指南',
         'kind': 'live',
-        'tags': ['Hysteria2', 'Brutal', '大写Mbps'],
+        'tags': ['Hysteria2', 'Brutal'],
     },
     'RFC 0006': {
-        'short_title': 'url-test 误切慢线陷阱 & 手机 6 节点兜底',
-        'summary': '改用 fallback 后并发 25.5 → 38.5 Mbps；手机封 UDP 存活率从 0% 升至 100%（5.04s 切换）。',
-        'badge': '已上线 V6',
+        'short_title': 'url-test 与 fallback 分组及手机 TCP 备用',
+        'summary': '速度差距大的协议改用 fallback，手机配置至少保留独立直连 TCP 节点。',
+        'badge': '配置指南',
         'kind': 'live',
-        'tags': ['url-test', 'fallback', '手机端'],
+        'tags': ['fallback', '手机端'],
     },
     'RFC 0007': {
-        'short_title': '为何延迟卡在 254ms & 凌晨掉速排查',
-        'summary': 'MTR 铁证：电信 259ms / 联通 334ms 绕路，移动 55ms、CERNET2 IPv6 仅 133ms/0% 丢包。',
-        'badge': '持续观测',
+        'short_title': '跨境路由、IPv6 与晚高峰变化',
+        'summary': '用 mtr 区分电信、联通、移动和 CERNET2 路由差异，记录 21:29 丢包升高样本。',
+        'badge': '观测记录',
         'kind': 'info',
-        'tags': ['MTR', 'IPv6', '凌晨掉速'],
+        'tags': ['MTR', 'IPv6', '晚高峰'],
     },
     'RFC 0008': {
-        'short_title': '防断联远程切换与 180s 死人开关',
-        'summary': 'SSH 前台重建容器自断的真实复盘：改用 systemd-run 脱离 SSH 切换，断联自动回滚。',
-        'badge': '实战验证',
+        'short_title': '经代理 SSH 重启容器与超时回滚',
+        'summary': '用 systemd-run 脱离 SSH 执行重建，并在切换前先设 180 秒自动回滚定时器。',
+        'badge': '运维指南',
         'kind': 'live',
-        'tags': ['运维', '死人开关', '回滚'],
+        'tags': ['systemd', '回滚'],
     },
     'RFC 0009': {
-        'short_title': '负结果登记簿：11 个实测越调越慢的坑',
-        'summary': '汇总 client aggressive BBR、reduce-rtt、win8M、udp-mtu>1197、phi-fallback 等翻车参数。',
-        'badge': '避坑必看',
+        'short_title': '无效或退化的配置清单',
+        'summary': '记录 11 项实测后没有变快或反而更慢的配置改动。',
+        'badge': '避坑清单',
         'kind': 'info',
-        'tags': ['负结果', '辟谣', '别乱调'],
+        'tags': ['负结果', '不推荐'],
     },
     'RFC 0010': {
-        'short_title': '4 个月演进日志（2026-09 ~ 2026-12）',
-        'summary': '按时间线收录全部 28 份脱敏原始 JSON、上线节点与后续凌晨/真机测试计划。',
-        'badge': '持续更新',
+        'short_title': '2026-09 至 2026-12 变更记录',
+        'summary': '按日期列出已归档的 28 份脱敏 JSON 文件、配置变更与待测项。',
+        'badge': '变更记录',
         'kind': 'info',
-        'tags': ['时间线', '原始JSON'],
+        'tags': ['时间线', 'JSON'],
     },
     'RFC 0011': {
-        'short_title': 'GitHub 核心已知 Bug 与高危漏洞速查',
-        'summary': '整理 Mihomo / FlClash / Clash Mi / Xray / sing-box 真实 Issue（1280B 丢包、锁死、CVE）。',
-        'badge': '上游核验',
+        'short_title': '开源客户端已知缺陷与安全公告',
+        'summary': '按 Mihomo、Hysteria2、Xray、sing-box、FlClash 和 Clash Mi 列出 Issue 与规避。',
+        'badge': '缺陷汇总',
         'kind': 'info',
-        'tags': ['GitHub', 'CVE', 'FlClash'],
+        'tags': ['Issue', 'CVE', 'FlClash'],
     },
     'RFC 0012': {
-        'short_title': '2025–2026 新协议与拥塞控制全景对比',
-        'summary': '对比 Mieru / ShadowQUIC / TrustTunnel / XHTTP / AnyTLS / Gecko 与 BBRv1-v3 丢包拐点。',
-        'badge': '协议矩阵',
+        'short_title': '新协议与拥塞控制算法对比',
+        'summary': '对比 Mieru、ShadowQUIC、TrustTunnel、XHTTP、AnyTLS 和 BBR/CUBIC/Brutal。',
+        'badge': '协议对比',
         'kind': 'info',
         'tags': ['Mieru', 'XHTTP', 'AnyTLS'],
     },
     'RFC 0013': {
-        'short_title': '国内社区经验汇总、凌晨 5 类断流与辟谣',
-        'summary': '汇总 B站/知乎/CSDN/NodeSeek/V2EX 实战结论，拆解定时断网、200 劫持页与危险教程。',
-        'badge': '社区调研',
+        'short_title': '社区常见原因、凌晨断网与错误建议',
+        'summary': '归纳凌晨断线的 5 类原因、运营商差异和常见错误配置说明。',
+        'badge': '经验汇总',
         'kind': 'info',
-        'tags': ['B站', 'CERNET2', '辟谣'],
+        'tags': ['凌晨断网', '常见误区'],
     },
     'RFC 0014': {
-        'short_title': 'TUIC 换 BBRv1 上传飙 3.35× & MTU 验证',
-        'summary': '客户端 bbr_meta_v1 驱动上行 11.5 → 38.7 Mbps（下行待服务端独立验证）；HY2 默认 1197。',
-        'badge': '已上线 V7',
+        'short_title': 'TUIC bbr_meta_v1 与 HY2 udp-mtu 测试',
+        'summary': '客户端设 bbr_meta_v1 提高上行（含下行归因勘误）；HY2 保持默认 udp-mtu 1197。',
+        'badge': '实测对比',
         'kind': 'live',
         'tags': ['TUIC', 'BBRv1', 'udp-mtu'],
     },
     'RFC 0015': {
-        'short_title': '高校与研究所学术论文综述（~50 篇）',
-        'summary': '清华/中科院/复旦/交大 + USENIX/S&P/NDSS/SIGCOMM/IMC，解释检测、限速与丢包原理。',
-        'badge': '同行评审',
+        'short_title': '相关学术论文目录',
+        'summary': '按加密流量检测、主动探测、限速、CERNET2 和拥塞控制整理 2019–2026 论文。',
+        'badge': '文献目录',
         'kind': 'info',
         'tags': ['论文', 'DPI', 'QoS'],
     },
 }
 
 
-def sha256_file(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def parse_header_date(txt: str) -> str:
-    header = '\n'.join(txt.splitlines()[:10])
-    m = re.search(
-        r'\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\b',
-        header,
-        re.IGNORECASE,
-    )
+def _parse_date(txt: str) -> str:
+    m = re.search(r'\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(20\d{2})\b', txt[:600])
     if m:
-        mm = MONTH_MAP[m.group(1).lower()]
-        return f'{m.group(2)}-{mm}'
+        months = {
+            'January': '01', 'February': '02', 'March': '03', 'April': '04',
+            'May': '05', 'June': '06', 'July': '07', 'August': '08',
+            'September': '09', 'October': '10', 'November': '11', 'December': '12',
+        }
+        return f"{m.group(2)}-{months[m.group(1)]}"
     return '2026-12'
 
 
 def main() -> None:
     docs_rfc = ROOT / 'docs' / 'rfc'
     docs_rfc.mkdir(parents=True, exist_ok=True)
-
-    # Strict filename validation matching docs/reader.html allowlist
-    src_files = sorted((ROOT / 'rfc').glob('rfc-*.md'))
-    invalid = [p.name for p in src_files if not VALID_RFC_NAME_RE.match(p.name)]
-    if invalid:
-        print(f'ERROR: Invalid RFC filename(s) (must match {VALID_RFC_NAME_RE.pattern}): {invalid}', file=sys.stderr)
-        sys.exit(1)
-
-    # Single source of truth: automatically mirror rfc/*.md -> docs/rfc/*.md and verify SHA-256
+    src_files = sorted(p for p in (ROOT / 'rfc').glob('rfc-*.md') if VALID_RFC_NAME.match(p.name))
     src_names = {p.name for p in src_files}
     for old in docs_rfc.glob('rfc-*.md'):
         if old.name not in src_names:
@@ -166,9 +146,8 @@ def main() -> None:
     for p in src_files:
         dst = docs_rfc / p.name
         shutil.copy2(p, dst)
-        if sha256_file(p) != sha256_file(dst):
-            print(f'ERROR: Mirror SHA-256 mismatch for {p.name}', file=sys.stderr)
-            sys.exit(1)
+        if _sha256(p) != _sha256(dst):
+            raise RuntimeError(f'Mirror SHA-256 mismatch: {p.name}')
 
     items = []
     for p in src_files:
@@ -176,7 +155,7 @@ def main() -> None:
         m_id = re.search(r'Request for Comments:\s*(\d+)', txt)
         m_cat = re.search(r'Category:\s*([^\n]+?)(?:\s{2,}.*)?$', txt, re.M)
         m_title = re.search(r'^#\s*RFC\s+\d+:\s*(.+)$', txt, re.M)
-        rid = f'RFC {int(m_id.group(1)):04d}' if m_id else p.stem
+        rid = f"RFC {int(m_id.group(1)):04d}" if m_id else p.stem
         info = META.get(rid, {})
         items.append({
             'id': rid,
@@ -186,7 +165,7 @@ def main() -> None:
             'badge': info.get('badge', '文档'),
             'kind': info.get('kind', 'info'),
             'tags': info.get('tags', []),
-            'date': parse_header_date(txt),
+            'date': _parse_date(txt),
             'path': p.relative_to(ROOT).as_posix(),
             'summary': info.get('summary', ''),
         })

@@ -27,9 +27,9 @@
         </div>
       </nav>
       <div class="hero">
-        <h1>中国校园网与跨境代理排障<br>工程 RFC 索引站</h1>
+        <h1>中国校园网与跨境代理<br>故障排查文档（RFC）</h1>
         <p>
-          参考 <a href="https://www.rfc-editor.org/" target="_blank" rel="noopener noreferrer">RFC Editor</a> 体例持续维护的真实排障档案：限速、丢包、gRPC 连接中毒、Hysteria2 Brutal、<code>TUIC bbr_meta_v1</code>、DNS 劫持与凌晨断流。全部结论附脱敏原始 JSON 与顶会文献。
+          按 <a href="https://www.rfc-editor.org/" target="_blank" rel="noopener noreferrer">RFC Editor</a> 编号整理的 Clash / Mihomo 排障参考。每篇直接给症状、原因和配置写法，底部附脱敏 JSON 和文献链接。
         </p>
         <form class="search-row" onsubmit="event.preventDefault();">
           <input id="q" class="search-input" type="search" placeholder="搜索编号、症状或协议（如 Brutal、bbr_meta_v1、gRPC、url-test、DNS、凌晨）" aria-label="搜索 RFC">
@@ -40,9 +40,9 @@
           </button>
         </form>
         <div class="hero-stats">
-          <span><strong>15</strong> 篇 RFC 文档</span>
-          <span><strong>28</strong> 份脱敏原始 JSON（2026-09 ~ 2026-12）</span>
-          <span><strong>11</strong> 条负结果辟谣</span>
+          <span><strong>15</strong> 篇文档</span>
+          <span><strong>28</strong> 份脱敏 JSON（2026-09 ~ 2026-12）</span>
+          <span><strong>11</strong> 项无效配置</span>
           <span>RFC 5737 / 3849 / 2606 脱敏</span>
         </div>
       </div>
@@ -53,24 +53,24 @@
     <div class="container">
       <div class="quick-grid">
         <a class="qcard" href="reader.html?doc=rfc/rfc-0005-hysteria2-brutal.md">
-          <div class="qcard-label">RFC 0005 · 已上线 V6</div>
-          <div class="qcard-val">3.77 → 34–59M</div>
-          <div class="qcard-desc">Hysteria2 Brutal 提速，上传 88–101 Mbps</div>
+          <div class="qcard-label">RFC 0005 · Hysteria2</div>
+          <div class="qcard-val">3.77 → 34.06M</div>
+          <div class="qcard-desc">开启 Brutal 协商，上传 88–101 Mbps</div>
         </a>
         <a class="qcard" href="reader.html?doc=rfc/rfc-0014-v7-mtu-tuic-bbrv1.md">
-          <div class="qcard-label">RFC 0014 · 已上线 V7</div>
-          <div class="qcard-val">TUIC 上行 3.35×</div>
-          <div class="qcard-desc">客户端 bbr_meta_v1 上行 11.5→38.7M（下行待服务端核验）</div>
+          <div class="qcard-label">RFC 0014 · TUIC</div>
+          <div class="qcard-val">上传 11.5 → 38.7M</div>
+          <div class="qcard-desc">客户端改 bbr_meta_v1（含下行勘误）</div>
         </a>
         <a class="qcard" href="reader.html?doc=rfc/rfc-0004-grpc-poisoning-fix.md">
-          <div class="qcard-label">RFC 0004 · -race 通过</div>
+          <div class="qcard-label">RFC 0004 · gRPC</div>
           <div class="qcard-val">OVH 0/5 → 5/5</div>
-          <div class="qcard-desc">修复 gun.go 单连接中毒与 5s 截断</div>
+          <div class="qcard-desc">加连接池与心跳，避免复用故障连接</div>
         </a>
         <a class="qcard" href="reader.html?doc=rfc/rfc-0015-academic-research-dpi-qos.md">
-          <div class="qcard-label">RFC 0015 · 学术综述</div>
-          <div class="qcard-val">~50 篇顶会论文</div>
-          <div class="qcard-desc">清华/中科院/复旦 + USENIX/NDSS/IMC</div>
+          <div class="qcard-label">RFC 0015 · 文献</div>
+          <div class="qcard-val">约 50 篇论文</div>
+          <div class="qcard-desc">检测、限速、CERNET2 与拥塞控制</div>
         </a>
       </div>
 

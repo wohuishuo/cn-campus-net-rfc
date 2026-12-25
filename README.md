@@ -1,70 +1,55 @@
-# 中国校园网与跨境代理排障 RFC 手册（cn-campus-net-rfc）
+# cn-campus-net-rfc
 
-[![RFC Index Site](https://img.shields.io/badge/online%20RFC%20index-wohuishuo.github.io-0f3057)](https://wohuishuo.github.io/cn-campus-net-rfc/)
-[![Style](https://img.shields.io/badge/format-RFC--Editor--Style-1d4e89)](https://wohuishuo.github.io/cn-campus-net-rfc/)
-[![Data](https://img.shields.io/badge/raw%20data-2026--09%20to%202026--12-2d7a47)](data/)
-[![Zero Secrets](https://img.shields.io/badge/privacy-sanitized%20RFC%205737%2F3849-457b9d)](scripts/verify_no_secrets.py)
+在线目录：[https://wohuishuo.github.io/cn-campus-net-rfc/](https://wohuishuo.github.io/cn-campus-net-rfc/)  
+配套部署脚本：[https://github.com/wohuishuo/personal-proxy-setup](https://github.com/wohuishuo/personal-proxy-setup)
 
-> **在线阅读（类 RFC Editor 索引站，支持搜索与深浅色）：** [**https://wohuishuo.github.io/cn-campus-net-rfc/**](https://wohuishuo.github.io/cn-campus-net-rfc/)  
-> **一键部署配套个人 VPN 仓库：** [**https://github.com/wohuishuo/personal-proxy-setup**](https://github.com/wohuishuo/personal-proxy-setup)
+面向中国校园网和丢包跨境链路的 Clash / Mihomo 故障排查与配置参考文档，按 RFC 编号整理。每篇先给症状、原因和可直接复制的配置或命令，再附测试数据和原始 JSON 链接。
 
-面向**中国校园网 / 机场 / 自建 VPS / Clash / Mihomo / FlClash / Clash Mi** 用户的实用工程手册：用类 [RFC Editor](https://www.rfc-editor.org/) 的体例，按编号与时间线长期记录**限速、丢包、卡顿、断流、握手超时、gRPC 连接中毒、DNS 劫持、手机封 UDP 失联与凌晨掉速**的排查方法、源码级原因、真实对照数据与被证伪的踩坑方案。
+## 按症状直接查
 
----
+| 症状 | 文档 | 处理方式 |
+| --- | --- | --- |
+| 国内网站打开慢 | [RFC 0002](rfc/rfc-0002-campus-wifi-and-dns.md) | 补齐国内域名直连规则和 `fake-ip-filter` |
+| DNS 超时或转圈 | [RFC 0002](rfc/rfc-0002-campus-wifi-and-dns.md) | 用国内 IP-DoH，不用海外明文 UDP/53 |
+| 网页首开慢、连上后正常 | [RFC 0003](rfc/rfc-0003-protocols-and-chains.md) | 优先用 QUIC，避开冷连重传多的直连 TCP |
+| gRPC 小包通、大包连续超时 | [RFC 0004](rfc/rfc-0004-grpc-poisoning-fix.md) | `grpc-opts` 加 `max-connections: 2` 和 `ping-interval: 15` |
+| Hysteria2 下载只有几 Mbps | [RFC 0005](rfc/rfc-0005-hysteria2-brutal.md) | 服务端允许协商并显式写大写 `Mbps` 速率 |
+| `url-test` 选到慢节点或死节点 | [RFC 0006](rfc/rfc-0006-routing-groups-trap.md) | 不同速度的协议改用分层 `fallback` |
+| 手机换 Wi-Fi 完全断网 | [RFC 0006](rfc/rfc-0006-routing-groups-trap.md) | 在 QUIC 节点外补独立直连 TCP 节点 |
+| 延迟固定 230–260ms 或凌晨变慢 | [RFC 0007](rfc/rfc-0007-vps-routing-and-ipv6.md) | 用 `mtr` 查回程路由，必要时换入口或用 IPv6 |
+| SSH 改代理容器时把自己断开 | [RFC 0008](rfc/rfc-0008-safe-ops-and-deadman.md) | 脱离 SSH 后台重启，并设超时自动回滚 |
+| 参数调了反而更慢 | [RFC 0009](rfc/rfc-0009-negative-results.md) | 核对 11 项实测退化或无效的配置 |
+| 查客户端已知 Bug 或 CVE | [RFC 0011](rfc/rfc-0011-github-known-bugs.md) | 按 Mihomo / FlClash / Clash Mi / Xray 查 Issue 和规避 |
+| 选新协议或拥塞控制算法 | [RFC 0012](rfc/rfc-0012-protocols-and-cc-matrix.md) | 对比 Mieru / ShadowQUIC / XHTTP / AnyTLS / BBR / Brutal |
+| TUIC 上传慢、丢包严重 | [RFC 0014](rfc/rfc-0014-v7-mtu-tuic-bbrv1.md) | 客户端 `congestion-controller` 设为 `bbr_meta_v1` |
 
-## 一眼找答案（按你遇到的症状）
+## 全部文档
 
-| 你的问题 | 直接看哪篇 | 核心解决办法 | 实测变化 |
+| 编号 | 内容 | 类别 | 状态 |
 | --- | --- | --- | --- |
-| 打开微信/B站/淘宝/百度很慢 | [RFC 0002](rfc/rfc-0002-campus-wifi-and-dns.md) | 零依赖 104 条国内直连 + `fake-ip-filter` | 百度 `260+ ms → 13.08 ms` |
-| 校园网 DNS 一直转圈超时 | [RFC 0002](rfc/rfc-0002-campus-wifi-and-dns.md) | `system` + 国内 IP-DoH `https://223.5.5.5/dns-query#DIRECT` | 绕过被封 UDP/53 (`82.89 ms`) |
-| 网页刚打开卡死、连上后还行 | [RFC 0003](rfc/rfc-0003-protocols-and-chains.md) | 优先走 QUIC，规避冷连 RTO ~1s 的直连 TCP | 冷连 `1081–1726 ms → 511 ms` |
-| gRPC 小包全通、大包卡死连环超时 | [RFC 0004](rfc/rfc-0004-grpc-poisoning-fix.md) | `grpc-opts: {max-connections: 2, ping-interval: 15}` | `OVH 1M` `0/5 → 4/5`（补丁 `5/5`，`-race` 通过） |
-| 下载只有 3–9 Mbps、视频转圈 | [RFC 0005](rfc/rfc-0005-hysteria2-brutal.md) | 服务端放开 Brutal + 客户端配 `down/up`（注意大写 `Mbps`） | 单流 `3.77 → 34.06 Mbps` / 并发峰 `59.06` / 上传 `88–101` |
-| 换了快节点速度反而掉一半 | [RFC 0006](rfc/rfc-0006-routing-groups-trap.md) | 把 `url-test` 改成 `fallback [HY2, TUIC]` | 并发 `25.47 → 38.49 Mbps` / OVH `9.65 → 17.90` |
-| 手机换公共 Wi-Fi 直接完全断网 | [RFC 0006](rfc/rfc-0006-routing-groups-trap.md) | 升级为 6 独立直连节点（QUIC → TCP 分层） | 模拟封 UDP 可用率 `0% → 100%` (`5.04 s` 恢复) |
-| 延迟死活降不到 80 ms、凌晨更卡 | [RFC 0007](rfc/rfc-0007-vps-routing-and-ipv6.md) | 查清 NTT→163/4837 绕路，试 IPv6 或优化入口 | 定位电信 `258.6ms` vs 移动 `54.8ms` vs IPv6 `133ms` |
-| SSH 远程改 VPN 一重启把自己踢掉 | [RFC 0008](rfc/rfc-0008-safe-ops-and-deadman.md) | `systemd-run` 脱离 SSH 切换 + 180s 死人开关 | 实测断联第 180s 自动回滚零失联 |
-| 哪些网红参数调了反而更慢？ | [RFC 0009](rfc/rfc-0009-negative-results.md) | 不要盲开客户端 `aggressive` / `reduce-rtt` / `win8M` / `mtu>1197` | 记录 11 条实测证伪/退化负结果 |
-| 想查 Mihomo / FlClash / Xray 最新已知 Bug？ | [RFC 0011](rfc/rfc-0011-github-known-bugs.md) | 汇总 `1280B` QUIC 丢包、`url-test` 锁死、CVE-2025-50505 等 | 含上游 Issue/PR 编号与规避方案 |
-| 想选 Mieru / ShadowQUIC / XHTTP / AnyTLS？ | [RFC 0012](rfc/rfc-0012-protocols-and-cc-matrix.md) | 全景对比抗丢包、DPI 边界与 BBRv1/v2/v3/Brutal 悬崖 | 标出 Mieru UDP 实为 CUBIC 等源码真相 |
-| TUIC 备用线上传慢、丢包易断？ | [RFC 0014](rfc/rfc-0014-v7-mtu-tuic-bbrv1.md) | 改 `congestion-controller: bbr_meta_v1`（仅 Mihomo 私有标识，控制客户端上行） | 上行 `11.54 → 38.71 Mbps (3.35×)`（下行待服务端独立验证） |
+| [RFC 0001](rfc/rfc-0001-overview-and-method.md) | 排障顺序与四条测试路径 | Best Current Practice | ACTIVE |
+| [RFC 0002](rfc/rfc-0002-campus-wifi-and-dns.md) | 校园网 DNS 与国内直连分流 | Best Current Practice | ACTIVE |
+| [RFC 0003](rfc/rfc-0003-protocols-and-chains.md) | 17 节点延迟、吞吐与依赖关系 | Informational | ACTIVE |
+| [RFC 0004](rfc/rfc-0004-grpc-poisoning-fix.md) | Mihomo gRPC 故障连接复用与 5 秒握手超时 | BCP / Experimental | CONFIG + PATCH |
+| [RFC 0005](rfc/rfc-0005-hysteria2-brutal.md) | Hysteria2 Brutal 配置与速率测试 | Best Current Practice | ACTIVE |
+| [RFC 0006](rfc/rfc-0006-routing-groups-trap.md) | `url-test` 与 `fallback` 分组及手机 TCP 备用 | Best Current Practice | ACTIVE |
+| [RFC 0007](rfc/rfc-0007-vps-routing-and-ipv6.md) | 跨境路由、IPv6 与晚高峰/凌晨变化 | Informational | ACTIVE |
+| [RFC 0008](rfc/rfc-0008-safe-ops-and-deadman.md) | 经代理 SSH 重启容器与超时自动回滚 | Best Current Practice | ACTIVE |
+| [RFC 0009](rfc/rfc-0009-negative-results.md) | 无效或退化的配置清单 | Informational | ACTIVE |
+| [RFC 0010](rfc/rfc-0010-changelog-2026-09-12.md) | 2026-09 至 2026-12 变更与测试记录 | Informational | ACTIVE |
+| [RFC 0011](rfc/rfc-0011-github-known-bugs.md) | 开源客户端已知缺陷与安全公告 | Informational | ACTIVE |
+| [RFC 0012](rfc/rfc-0012-protocols-and-cc-matrix.md) | 新协议与拥塞控制算法对比 | Informational | ACTIVE |
+| [RFC 0013](rfc/rfc-0013-community-myths-and-midnight.md) | 社区常见原因、凌晨断网与错误建议 | Informational | ACTIVE |
+| [RFC 0014](rfc/rfc-0014-v7-mtu-tuic-bbrv1.md) | TUIC `bbr_meta_v1` 与 Hysteria2 `udp-mtu` 测试 | Best Current Practice | ACTIVE |
+| [RFC 0015](rfc/rfc-0015-academic-research-dpi-qos.md) | 相关学术论文目录（检测、限速与拥塞控制） | Informational | ACTIVE |
 
----
+## 仓库目录
 
-## RFC 索引（按类别与编号）
+- `rfc/`：15 篇文档源文件（`docs/rfc/` 由 `scripts/build_rfc_index.py` 自动同步）
+- `configs/`：占位凭证模板（[`desktop-v6-template.yaml`](configs/desktop-v6-template.yaml)、[`mobile-v6-template.yaml`](configs/mobile-v6-template.yaml)）和常用检查命令
+- `data/`：2026-09 至 2026-12 的 28 份脱敏 JSON（地址与域名按 RFC 5737 / 3849 / 2606 替换）
+- `patches/`：[`gun-resilient-recovery.patch`](patches/gun-resilient-recovery.patch) 与 [`mihomo-phi-fallback.patch`](patches/mihomo-phi-fallback.patch)（默认关闭，均通过 `git apply --check` 与 Linux `go test -race`）
+- `AUDIT_248_STATUS.md`：外部代码审查条目的逐项核销表
+- `scripts/verify_no_secrets.py`：提交前脱敏检查
 
-| 编号 | 标题 | 类别 | 状态 |
-| --- | --- | --- | --- |
-| [RFC 0001](rfc/rfc-0001-overview-and-method.md) | 中国校园网与跨境代理排障总纲及四路径测量规范 | Best Current Practice | ACTIVE |
-| [RFC 0002](rfc/rfc-0002-campus-wifi-and-dns.md) | 中国校园网 Wi-Fi 特征、DNS 防卡顿与零依赖分流策略 | Best Current Practice | DEPLOYED V6 |
-| [RFC 0003](rfc/rfc-0003-protocols-and-chains.md) | 17 节点多协议跨境实测与共享故障域（SRLG）拓扑分析 | Informational | ACTIVE |
-| [RFC 0004](rfc/rfc-0004-grpc-poisoning-fix.md) | Mihomo `gun.go` gRPC 连接中毒与 5 秒握手截断修复 | BCP / Experimental | CONFIG LIVE · PATCH `-race` PASS |
-| [RFC 0005](rfc/rfc-0005-hysteria2-brutal.md) | Hysteria2 Brutal 拥塞控制协商与高丢包链路提速实践 | Best Current Practice | DEPLOYED V6 |
-| [RFC 0006](rfc/rfc-0006-routing-groups-trap.md) | `url-test` 静默降速陷阱、TCP 兜底排名与手机六节点架构 | Best Current Practice | DEPLOYED V6 |
-| [RFC 0007](rfc/rfc-0007-vps-routing-and-ipv6.md) | 物理路由真相、IPv6 机会与凌晨 00:00 掉速排查 | Informational | LIVING |
-| [RFC 0008](rfc/rfc-0008-safe-ops-and-deadman.md) | 防断联运维切换协议与 `systemd-run` 死人开关实战复盘 | Best Current Practice | BATTLE-TESTED |
-| [RFC 0009](rfc/rfc-0009-negative-results.md) | 负结果与被否决方案登记簿（请勿再踩这些坑） | Informational | ACTIVE |
-| [RFC 0010](rfc/rfc-0010-changelog-2026-09-12.md) | 长期演进日志（2026 年 9 月 – 2026 年 12 月） | Informational | LIVING |
-| [RFC 0011](rfc/rfc-0011-github-known-bugs.md) | 开源客户端与核心已知缺陷速查（Mihomo/Hy2/Xray/sing-box/FlClash/Clash Mi） | Informational | VERIFIED REFS |
-| [RFC 0012](rfc/rfc-0012-protocols-and-cc-matrix.md) | 2025–2026 新一代代理协议与拥塞控制算法全景对比 | Informational | ACTIVE |
-| [RFC 0013](rfc/rfc-0013-community-myths-and-midnight.md) | 国内平台经验汇总、凌晨断流五类根因与流行迷思辟谣 | Informational | ACTIVE |
-| [RFC 0014](rfc/rfc-0014-v7-mtu-tuic-bbrv1.md) | V7 实测专题：`TUIC bbr_meta_v1` 3.35× 突破与 `HY2 udp-mtu` 验证 | Best Current Practice | DEPLOYED V7 |
-| [RFC 0015](rfc/rfc-0015-academic-research-dpi-qos.md) | 国内外高校与研究所学术研究综述（加密流量检测、QoS 限速与拥塞控制） | Informational | PEER-REVIEWED |
-
----
-
-## 直接可用的资源
-
-- **零密钥配置模板**：[`configs/desktop-v6-template.yaml`](configs/desktop-v6-template.yaml) · [`configs/mobile-v6-template.yaml`](configs/mobile-v6-template.yaml) · [`configs/minimal-check-commands.md`](configs/minimal-check-commands.md)
-- **脱敏原始 JSON 样本（2026-09 ~ 2026-12，共 28 份）**：[`data/2026-09/`](data/2026-09/) · [`data/2026-10/`](data/2026-10/) · [`data/2026-11/`](data/2026-11/) · [`data/2026-12/`](data/2026-12/)
-- **可逆 Go 源码补丁**：[`patches/gun-resilient-recovery.patch`](patches/gun-resilient-recovery.patch)（WSL Alpine `go test -race` 通过，2026-12-25 已补修单流取消与退役排空） · [`patches/mihomo-phi-fallback.patch`](patches/mihomo-phi-fallback.patch)（已补齐 `phi_fallback.go`，仅作研究记录）
-- **ACL 248 项审稿逐条处置台账**：[`AUDIT_248_STATUS.md`](AUDIT_248_STATUS.md)
-- **一键部署配套仓库**：[**wohuishuo/personal-proxy-setup**](https://github.com/wohuishuo/personal-proxy-setup)
-- **类 RFC Editor 静态索引页**：[`docs/index.html`](docs/index.html)
-
----
-
-## 隐私与诚信声明
-
-所有公开数据与配置均经 `python3 scripts/verify_no_secrets.py` 自动化门禁校验：无真实 IPv4/IPv6（统一替换为 RFC 5737 / RFC 3849）、无真实域名（RFC 2606）、无密码/UUID/订阅令牌/容器 ID。凡未在实体手机或蜂窝网络实测的指标均明确标注 `NOT TESTED`。
+MIT License.
