@@ -1,0 +1,1602 @@
+diff --git a/adapter/outboundgroup/parser.go b/adapter/outboundgroup/parser.go
+index e97f8da..6a4fca5 100644
+--- a/adapter/outboundgroup/parser.go
++++ b/adapter/outboundgroup/parser.go
+@@ -206,6 +206,13 @@ func ParseProxyGroup(config map[string]any, proxyMap map[string]C.Proxy, provide
+ 			return nil, err
+ 		}
+ 		return NewFallback(groupOption, opt, emptyFallback, providers)
++	case "phi-fallback":
++		opt := PhiFallbackOption{}
++		err = decoder.Decode(config, &opt)
++		if err != nil {
++			return nil, err
++		}
++		return NewPhiFallback(groupOption, opt, emptyFallback, providers)
+ 	case "load-balance":
+ 		opt := LoadBalanceOption{}
+ 		err = decoder.Decode(config, &opt)
+diff --git a/adapter/outboundgroup/phi_fallback.go b/adapter/outboundgroup/phi_fallback.go
+new file mode 100644
+index 0000000..e2a2064
+--- /dev/null
++++ b/adapter/outboundgroup/phi_fallback.go
+@@ -0,0 +1,819 @@
++package outboundgroup
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"io"
++	"math"
++	"strings"
++	"sync"
++	"syscall"
++	"time"
++
++	"github.com/metacubex/mihomo/common/callback"
++	N "github.com/metacubex/mihomo/common/net"
++	"github.com/metacubex/mihomo/common/utils"
++	C "github.com/metacubex/mihomo/constant"
++	P "github.com/metacubex/mihomo/constant/provider"
++	"golang.org/x/exp/slices"
++)
++
++const (
++	phiMaxTrackedProxies    = 256
++	phiWindowSize           = 16
++	phiOutcomeWindowSize    = 16
++	phiDefaultThreshold     = 3.0
++	phiDefaultQuarantine    = 10 * time.Second
++	phiMaxQuarantine        = 60 * time.Second
++	phiDefaultSoftStrikes   = 2
++	phiConsecFailSlope      = 1.1
++	phiMinAbsSigmaMs        = 5.0
++	phiSubMsFloorSigmaMs    = 0.1
++	phiFastFailMinSuspicion = 3.0
++	phiMaxTailScore         = 1000.0
++	phiMaxFallbackHops      = 4
++)
++
++// PhiFallbackOption configures the experimental phi-accrual + MPQUIC PF quarantine group.
++// Opt-in only via `type: phi-fallback`; existing `fallback` groups are completely untouched.
++type PhiFallbackOption struct {
++	PhiThreshold      float64 `group:"phi-threshold,omitempty"`
++	QuarantineSeconds int     `group:"quarantine-seconds,omitempty"`
++	SoftStrikes       int     `group:"soft-strikes,omitempty"`
++	PreDataFallback   *bool   `group:"pre-data-fallback,omitempty"`
++}
++
++type phiProxyState struct {
++	latencies    [phiWindowSize]float64
++	latCount     int
++	latPos       int
++	outcomes     [phiOutcomeWindowSize]bool // true = success, false = failure
++	outcomeCount int
++	outcomePos   int
++	consecFails  int
++	lastSuccess  time.Time
++	lastTouch    time.Time
++	pfUntil      time.Time
++	lastPhi      float64
++	lastTailPhi  float64
++	lastErrPhi   float64
++}
++
++// durationMs converts a time.Duration to floating-point milliseconds without integer truncation.
++func durationMs(d time.Duration) float64 {
++	if d <= 0 {
++		return 0
++	}
++	return float64(d) / float64(time.Millisecond)
++}
++
++// negLog10NormalTail computes -log10(P(Z >= z)) for a standard normal random variable Z
++// without premature underflow clamping at 1e-12.
++func negLog10NormalTail(z float64) float64 {
++	if z <= 0 {
++		p := 0.5 * math.Erfc(z/math.Sqrt2)
++		if p <= 0 {
++			return phiMaxTailScore
++		}
++		return -math.Log10(p)
++	}
++	if z <= 8.0 {
++		p := 0.5 * math.Erfc(z/math.Sqrt2)
++		if p > 0 {
++			v := -math.Log10(p)
++			if v > phiMaxTailScore {
++				return phiMaxTailScore
++			}
++			return v
++		}
++	}
++	// Asymptotic Mills-ratio expansion for z > 8 avoids IEEE-754 underflow in erfc:
++	// P(Z >= z) ~= phi(z)/z * (1 - 1/z^2)
++	invZ2 := 1.0 / (z * z)
++	corr := 1.0 - invZ2
++	if corr <= 0.1 {
++		corr = 0.1
++	}
++	lnP := -0.5*z*z - math.Log(z) - 0.5*math.Log(2*math.Pi) + math.Log(corr)
++	v := -lnP / math.Ln10
++	if v < 0 {
++		return 0
++	}
++	if v > phiMaxTailScore {
++		return phiMaxTailScore
++	}
++	return v
++}
++
++func (s *phiProxyState) recordOutcome(ok bool) {
++	s.outcomes[s.outcomePos] = ok
++	s.outcomePos = (s.outcomePos + 1) % phiOutcomeWindowSize
++	if s.outcomeCount < phiOutcomeWindowSize {
++		s.outcomeCount++
++	}
++}
++
++func (s *phiProxyState) failRate() float64 {
++	if s.outcomeCount == 0 {
++		return 0
++	}
++	fails := 0
++	for i := 0; i < s.outcomeCount; i++ {
++		if !s.outcomes[i] {
++			fails++
++		}
++	}
++	return float64(fails) / float64(s.outcomeCount)
++}
++
++func (s *phiProxyState) recordSuccess(rttMs float64, now time.Time) {
++	// Accept any strictly positive floating-point millisecond sample (including sub-ms like 0.05ms).
++	// A zero duration (e.g. frozen clock) is skipped so it does not skew the RTT distribution.
++	if rttMs > 0 {
++		s.latencies[s.latPos] = rttMs
++		s.latPos = (s.latPos + 1) % phiWindowSize
++		if s.latCount < phiWindowSize {
++			s.latCount++
++		}
++	}
++	s.recordOutcome(true)
++	s.consecFails = 0
++	s.lastSuccess = now
++	s.lastTouch = now
++	s.pfUntil = time.Time{}
++	s.lastPhi = 0
++	s.lastTailPhi = 0
++	s.lastErrPhi = 0
++}
++
++// latencyStats returns the sample mean and Bessel-corrected sample standard deviation
++// with a bounded absolute floor that works for both sub-millisecond and high-RTT links.
++func (s *phiProxyState) latencyStats() (mu, sigma float64) {
++	var sum float64
++	for i := 0; i < s.latCount; i++ {
++		sum += s.latencies[i]
++	}
++	mu = sum / float64(s.latCount)
++	if s.latCount < 2 {
++		return mu, math.Max(math.Min(mu*0.15, phiMinAbsSigmaMs), phiSubMsFloorSigmaMs)
++	}
++	var sq float64
++	for i := 0; i < s.latCount; i++ {
++		d := s.latencies[i] - mu
++		sq += d * d
++	}
++	// Bessel's correction (n - 1) for unbiased sample variance.
++	sigma = math.Sqrt(sq / float64(s.latCount-1))
++	minSigma := math.Max(math.Min(mu*0.15, phiMinAbsSigmaMs), phiSubMsFloorSigmaMs)
++	if sigma < minSigma {
++		sigma = minSigma
++	}
++	return mu, sigma
++}
++
++// computeTailPhi computes the Hayashibara SRDS 2004 right-tail survival suspicion
++// phi = -log10(P_later(t)) ONLY for elapsed durations exceeding the healthy RTT mean.
++func (s *phiProxyState) computeTailPhi(sampleMs float64) float64 {
++	if s.latCount < 2 {
++		return 0
++	}
++	mu, sigma := s.latencyStats()
++	if sampleMs <= mu {
++		return 0
++	}
++	z := (sampleMs - mu) / sigma
++	return negLog10NormalTail(z)
++}
++
++// computePhi retains compatibility returning right-tail survival plus monotonic failure strikes.
++func (s *phiProxyState) computePhi(sampleMs float64) float64 {
++	return s.computeTailPhi(sampleMs) + float64(s.consecFails)*phiConsecFailSlope
++}
++
++// computeFailureSuspicion decouples fast dial failures from Hayashibara right-tail inter-arrival
++// survival: slow/timeout failures use right-tail phi, while fast premature failures use left-tail
++// anomaly + failure-rate suspicion so a 2ms failure NEVER yields a misleadingly healthy score.
++func (s *phiProxyState) computeFailureSuspicion(elapsedMs float64, hard bool) (totalPhi, tailPhi, errPhi float64) {
++	// Consistent monotonic strike slope across both cold-start and steady-state (no drop at latCount=2).
++	strikePhi := float64(s.consecFails) * phiConsecFailSlope
++	rate := s.failRate()
++	ratePhi := 0.0
++	if rate > 0 {
++		pOk := 1.0 - rate
++		if pOk < 1e-6 {
++			pOk = 1e-6
++		}
++		ratePhi = -math.Log10(pOk)
++	}
++
++	fastFailPhi := 0.0
++	if s.latCount >= 2 {
++		mu, sigma := s.latencyStats()
++		if elapsedMs > mu {
++			tailPhi = negLog10NormalTail((elapsedMs - mu) / sigma)
++		} else {
++			// Failure occurred faster than healthy RTT baseline: right-tail does NOT apply.
++			tailPhi = 0
++			zLeft := (mu - elapsedMs) / sigma
++			if elapsedMs < mu*0.5 || zLeft >= 2.0 || hard {
++				leftAnomaly := negLog10NormalTail(zLeft)
++				if leftAnomaly < phiFastFailMinSuspicion {
++					leftAnomaly = phiFastFailMinSuspicion
++				}
++				fastFailPhi = leftAnomaly
++			}
++		}
++	} else if hard {
++		fastFailPhi = phiFastFailMinSuspicion
++	}
++
++	errPhi = strikePhi + ratePhi + fastFailPhi
++	totalPhi = tailPhi + errPhi
++	return totalPhi, tailPhi, errPhi
++}
++
++func isExemptAdapterType(t C.AdapterType) bool {
++	switch t {
++	case C.Direct, C.Compatible, C.Reject, C.Pass, C.RejectDrop:
++		return true
++	default:
++		return false
++	}
++}
++
++func isHardDialError(err error) bool {
++	if err == nil || errors.Is(err, context.Canceled) || errors.Is(err, C.ErrNotSupport) {
++		return false
++	}
++	if errors.Is(err, io.EOF) ||
++		errors.Is(err, io.ErrUnexpectedEOF) ||
++		errors.Is(err, syscall.ECONNREFUSED) ||
++		errors.Is(err, syscall.ECONNRESET) ||
++		errors.Is(err, syscall.EPIPE) ||
++		errors.Is(err, syscall.ENETUNREACH) ||
++		errors.Is(err, syscall.EHOSTUNREACH) {
++		return true
++	}
++	msg := strings.ToLower(err.Error())
++	for _, tok := range []string{
++		"connection refused",
++		"connection reset",
++		"broken pipe",
++		"network is unreachable",
++		"host is unreachable",
++		"no route to host",
++	} {
++		if strings.Contains(msg, tok) {
++			return true
++		}
++	}
++	return false
++}
++
++// PhiFallback implements Hayashibara phi-accrual suspicion (right-tail for slow/timeout failures)
++// decoupled from fast-fail / error-rate suspicion + MPQUIC Potentially-Failed quarantine +
++// strictly pre-data safe dial fallback (never replays post-data requests).
++type PhiFallback struct {
++	*GroupBase
++	disableUDP      bool
++	testUrl         string
++	selected        string
++	settingName     string // guards selected during Set() URLTest warm-up
++	expectedStatus  string
++	phiThreshold    float64
++	baseQuarantine  time.Duration
++	softStrikes     int
++	preDataFallback bool
++
++	mu               sync.RWMutex
++	states           map[string]*phiProxyState
++	providerVersions []uint32
++	nowFn            func() time.Time
++}
++
++func (f *PhiFallback) now() time.Time {
++	if f.nowFn != nil {
++		return f.nowFn()
++	}
++	return time.Now()
++}
++
++func (f *PhiFallback) currentProviderVersions() []uint32 {
++	vers := make([]uint32, len(f.providers))
++	for i, pd := range f.providers {
++		vers[i] = pd.Version()
++	}
++	return vers
++}
++
++func (f *PhiFallback) syncProviderVersionsLocked(vers []uint32) {
++	if len(vers) == 0 {
++		return
++	}
++	if len(f.providerVersions) == 0 {
++		f.providerVersions = vers
++		return
++	}
++	if !slices.Equal(f.providerVersions, vers) {
++		f.providerVersions = vers
++		f.states = make(map[string]*phiProxyState, 16)
++	}
++}
++
++func (f *PhiFallback) getOrCreateLocked(name string, now time.Time) *phiProxyState {
++	if st, ok := f.states[name]; ok {
++		// Half-open recovery decay: if a prior quarantine has already expired, decay consecFails
++		// so a single mild blip after recovery does not immediately trigger max hold-down.
++		if !st.pfUntil.IsZero() && !now.Before(st.pfUntil) {
++			st.pfUntil = time.Time{}
++			if st.consecFails >= f.softStrikes {
++				st.consecFails = f.softStrikes - 1
++				if st.consecFails < 0 {
++					st.consecFails = 0
++				}
++			}
++		}
++		st.lastTouch = now
++		return st
++	}
++	// Bounded memory guarantee: prefer evicting the oldest non-quarantined entry first
++	// so active quarantines cannot be prematurely evicted under large proxy lists.
++	if len(f.states) >= phiMaxTrackedProxies {
++		var victimName string
++		var victimTime time.Time
++		foundHealthy := false
++		for k, v := range f.states {
++			quarantined := !v.pfUntil.IsZero() && now.Before(v.pfUntil)
++			if !quarantined {
++				if !foundHealthy || v.lastTouch.Before(victimTime) {
++					victimName = k
++					victimTime = v.lastTouch
++					foundHealthy = true
++				}
++			} else if !foundHealthy {
++				if victimName == "" || v.pfUntil.Before(victimTime) {
++					victimName = k
++					victimTime = v.pfUntil
++				}
++			}
++		}
++		if victimName != "" {
++			delete(f.states, victimName)
++		}
++	}
++	st := &phiProxyState{lastTouch: now}
++	f.states[name] = st
++	return st
++}
++
++func (f *PhiFallback) recordDialSuccess(name string, rttMs float64) {
++	now := f.now()
++	f.mu.Lock()
++	st := f.getOrCreateLocked(name, now)
++	st.recordSuccess(rttMs, now)
++	f.mu.Unlock()
++	// Intentionally do NOT call f.onDialSuccess() here on non-deferred dials:
++	// matches upstream fallback.go and avoids GroupBase.failedTimes data race / probe starvation.
++}
++
++func (f *PhiFallback) recordDialFailure(name string, proxyType C.AdapterType, elapsedMs float64, err error) {
++	if err == nil || errors.Is(err, context.Canceled) || errors.Is(err, C.ErrNotSupport) || isExemptAdapterType(proxyType) {
++		return
++	}
++	now := f.now()
++	hard := isHardDialError(err)
++
++	f.mu.Lock()
++	st := f.getOrCreateLocked(name, now)
++	st.consecFails++
++	st.recordOutcome(false)
++	st.lastTouch = now
++	phi, tailPhi, errPhi := st.computeFailureSuspicion(elapsedMs, hard)
++	st.lastPhi = phi
++	st.lastTailPhi = tailPhi
++	st.lastErrPhi = errPhi
++
++	if hard || st.consecFails >= f.softStrikes || phi >= f.phiThreshold {
++		shift := st.consecFails - 1
++		if shift < 0 {
++			shift = 0
++		}
++		if shift > 3 {
++			shift = 3
++		}
++		dur := f.baseQuarantine * time.Duration(1<<shift)
++		if dur > phiMaxQuarantine {
++			dur = phiMaxQuarantine
++		}
++		until := now.Add(dur)
++		if until.After(st.pfUntil) {
++			st.pfUntil = until
++		}
++	}
++	f.mu.Unlock()
++}
++
++func (f *PhiFallback) isQuarantined(name string, now time.Time) bool {
++	f.mu.RLock()
++	st, ok := f.states[name]
++	if !ok {
++		f.mu.RUnlock()
++		return false
++	}
++	q := !st.pfUntil.IsZero() && now.Before(st.pfUntil)
++	f.mu.RUnlock()
++	return q
++}
++
++func (f *PhiFallback) quarantineUntil(name string) time.Time {
++	f.mu.RLock()
++	st, ok := f.states[name]
++	if !ok {
++		f.mu.RUnlock()
++		return time.Time{}
++	}
++	u := st.pfUntil
++	f.mu.RUnlock()
++	return u
++}
++
++func (f *PhiFallback) Now() string {
++	p := f.findBestProxy(false, nil)
++	if p == nil {
++		return ""
++	}
++	return p.Name()
++}
++
++func isExcluded(name string, exclude map[string]struct{}) bool {
++	if len(exclude) == 0 {
++		return false
++	}
++	_, ok := exclude[name]
++	return ok
++}
++
++func (f *PhiFallback) findBestProxy(touch bool, exclude map[string]struct{}) C.Proxy {
++	proxies := f.GetProxies(touch)
++	if len(proxies) == 0 {
++		return f.EmptyFallback()
++	}
++	now := f.now()
++
++	if touch {
++		vers := f.currentProviderVersions()
++		f.mu.Lock()
++		f.syncProviderVersionsLocked(vers)
++		f.mu.Unlock()
++	}
++
++	f.mu.RLock()
++	fixed := f.selected
++	setting := f.settingName
++	f.mu.RUnlock()
++
++	if len(fixed) > 0 && !isExcluded(fixed, exclude) {
++		foundFixed := false
++		for _, p := range proxies {
++			if p.Name() == fixed {
++				foundFixed = true
++				alive := p.AliveForTestUrl(f.testUrl)
++				quarantined := f.isQuarantined(p.Name(), now)
++				if (alive && !quarantined) || setting == fixed {
++					return p
++				}
++				// Do NOT permanently erase f.selected on read-only queries (touch == false)
++				// or during temporary PF quarantine; only clear on mutable path when probe is dead.
++				if touch && !alive {
++					f.mu.Lock()
++					if f.selected == fixed && f.settingName != fixed {
++						f.selected = ""
++					}
++					f.mu.Unlock()
++				}
++				break
++			}
++		}
++		if touch && !foundFixed {
++			f.mu.Lock()
++			if f.selected == fixed && f.settingName != fixed {
++				f.selected = ""
++			}
++			f.mu.Unlock()
++		}
++	}
++
++	// Pass 1: First alive AND non-quarantined proxy in priority order.
++	for _, p := range proxies {
++		if isExcluded(p.Name(), exclude) {
++			continue
++		}
++		if p.AliveForTestUrl(f.testUrl) && !f.isQuarantined(p.Name(), now) {
++			return p
++		}
++	}
++
++	// Pass 2: First alive proxy even if quarantined (pick earliest quarantine expiry)
++	// so we never route to a known probe-dead tail proxy over an alive quarantined node.
++	var bestAliveQ C.Proxy
++	var earliestUntil time.Time
++	for _, p := range proxies {
++		if isExcluded(p.Name(), exclude) {
++			continue
++		}
++		if p.AliveForTestUrl(f.testUrl) {
++			u := f.quarantineUntil(p.Name())
++			if bestAliveQ == nil || u.Before(earliestUntil) {
++				bestAliveQ = p
++				earliestUntil = u
++			}
++		}
++	}
++	if bestAliveQ != nil {
++		return bestAliveQ
++	}
++
++	// Pass 3: All proxies probe-dead/stale — pick first non-excluded, non-quarantined proxy.
++	for _, p := range proxies {
++		if isExcluded(p.Name(), exclude) {
++			continue
++		}
++		if !f.isQuarantined(p.Name(), now) {
++			return p
++		}
++	}
++
++	// Pass 4: All quarantined — pick the first non-excluded proxy (fail-open to preserve connectivity).
++	for _, p := range proxies {
++		if !isExcluded(p.Name(), exclude) {
++			return p
++		}
++	}
++	return proxies[0]
++}
++
++// DialContext implements C.ProxyAdapter with passive PF quarantine and strictly pre-data fallback.
++func (f *PhiFallback) DialContext(ctx context.Context, metadata *C.Metadata) (C.Conn, error) {
++	proxy := f.findBestProxy(true, nil)
++	if proxy == nil {
++		return nil, errors.New("no available proxy")
++	}
++	primaryIsL3 := proxy.IsL3Protocol(metadata)
++
++	t0 := f.now()
++	c, err := proxy.DialContext(ctx, metadata)
++	elapsedMs := durationMs(f.now().Sub(t0))
++
++	if err == nil {
++		c.AppendToChains(f)
++		if N.NeedHandshake(c) {
++			// Defer success/failure recording until first-write handshake finishes so we
++			// never double-count success or clear quarantine before the handshake completes.
++			return f.wrapHandshakeCallback(c, proxy, t0), nil
++		}
++		f.recordDialSuccess(proxy.Name(), elapsedMs)
++		return c, nil
++	}
++
++	f.recordDialFailure(proxy.Name(), proxy.Type(), elapsedMs, err)
++	lastErr := err
++	lastType := proxy.Type()
++
++	// Strictly PRE-DATA safe fallback: no connection was established and zero app bytes were sent.
++	if f.preDataFallback && ctx.Err() == nil && !errors.Is(err, context.Canceled) {
++		excluded := map[string]struct{}{proxy.Name(): {}}
++		for hop := 0; hop < phiMaxFallbackHops; hop++ {
++			if ctx.Err() != nil {
++				break
++			}
++			backup := f.findBestProxy(true, excluded)
++			if backup == nil {
++				break
++			}
++			if _, seen := excluded[backup.Name()]; seen {
++				break
++			}
++			excluded[backup.Name()] = struct{}{}
++			if backup.IsL3Protocol(metadata) != primaryIsL3 {
++				continue
++			}
++
++			t1 := f.now()
++			c2, err2 := backup.DialContext(ctx, metadata)
++			el2 := durationMs(f.now().Sub(t1))
++			if err2 == nil {
++				c2.AppendToChains(f)
++				if N.NeedHandshake(c2) {
++					return f.wrapHandshakeCallback(c2, backup, t1), nil
++				}
++				f.recordDialSuccess(backup.Name(), el2)
++				return c2, nil
++			}
++			f.recordDialFailure(backup.Name(), backup.Type(), el2, err2)
++			lastErr = err2
++			lastType = backup.Type()
++			if errors.Is(err2, context.Canceled) {
++				break
++			}
++		}
++	}
++
++	// Report at most ONE group-level onDialFailed per DialContext request, only when returning error.
++	f.onDialFailed(lastType, lastErr, f.healthCheck)
++	return nil, lastErr
++}
++
++func (f *PhiFallback) wrapHandshakeCallback(c C.Conn, proxy C.Proxy, startTime time.Time) C.Conn {
++	pName := proxy.Name()
++	pType := proxy.Type()
++	return callback.NewFirstWriteCallBackConn(c, func(err error) {
++		elapsedMs := durationMs(f.now().Sub(startTime))
++		if err == nil {
++			f.recordDialSuccess(pName, elapsedMs)
++		} else {
++			f.recordDialFailure(pName, pType, elapsedMs, err)
++			f.onDialFailed(pType, err, f.healthCheck)
++		}
++	})
++}
++
++// ListenPacketContext implements C.ProxyAdapter
++func (f *PhiFallback) ListenPacketContext(ctx context.Context, metadata *C.Metadata) (C.PacketConn, error) {
++	if f.disableUDP {
++		return nil, C.ErrNotSupport
++	}
++	proxy := f.findBestProxy(true, nil)
++	if proxy == nil {
++		return nil, errors.New("no available proxy")
++	}
++	t0 := f.now()
++	pc, err := proxy.ListenPacketContext(ctx, metadata)
++	elapsedMs := durationMs(f.now().Sub(t0))
++	if err == nil {
++		f.recordDialSuccess(proxy.Name(), elapsedMs)
++		pc.AppendToChains(f)
++	} else {
++		f.recordDialFailure(proxy.Name(), proxy.Type(), elapsedMs, err)
++		f.onDialFailed(proxy.Type(), err, f.healthCheck)
++	}
++	return pc, err
++}
++
++func (f *PhiFallback) SupportUDP() bool {
++	if f.disableUDP {
++		return false
++	}
++	p := f.findBestProxy(false, nil)
++	if p == nil {
++		return false
++	}
++	return p.SupportUDP()
++}
++
++func (f *PhiFallback) IsL3Protocol(metadata *C.Metadata) bool {
++	p := f.findBestProxy(false, nil)
++	if p == nil {
++		return false
++	}
++	return p.IsL3Protocol(metadata)
++}
++
++func (f *PhiFallback) MarshalJSON() ([]byte, error) {
++	all := []string{}
++	for _, proxy := range f.GetProxies(false) {
++		all = append(all, proxy.Name())
++	}
++	now := f.now()
++	quarantined := []string{}
++	f.mu.RLock()
++	for name, st := range f.states {
++		if !st.pfUntil.IsZero() && now.Before(st.pfUntil) {
++			quarantined = append(quarantined, name)
++		}
++	}
++	fixed := f.selected
++	f.mu.RUnlock()
++
++	emptyName := ""
++	if ef := f.EmptyFallback(); ef != nil {
++		emptyName = ef.Name()
++	}
++
++	return json.Marshal(map[string]any{
++		"type":            f.Type().String(),
++		"now":             f.Now(),
++		"all":             all,
++		"testUrl":         f.testUrl,
++		"expectedStatus":  f.expectedStatus,
++		"fixed":           fixed,
++		"hidden":          f.Hidden(),
++		"icon":            f.Icon(),
++		"emptyFallback":   emptyName,
++		"experimentalPhi": true,
++		"phiQuarantined":  quarantined,
++	})
++}
++
++func (f *PhiFallback) Unwrap(metadata *C.Metadata, touch bool) C.Proxy {
++	if f.disableUDP && metadata != nil && metadata.NetWork == C.UDP {
++		return nil
++	}
++	return f.findBestProxy(touch, nil)
++}
++
++func (f *PhiFallback) Set(name string) error {
++	var p C.Proxy
++	for _, proxy := range f.GetProxies(false) {
++		if proxy.Name() == name {
++			p = proxy
++			break
++		}
++	}
++	if p == nil {
++		return errors.New("proxy not exist")
++	}
++	f.mu.Lock()
++	f.selected = name
++	f.settingName = name
++	delete(f.states, name)
++	f.mu.Unlock()
++	defer func() {
++		f.mu.Lock()
++		if f.settingName == name {
++			f.settingName = ""
++		}
++		f.mu.Unlock()
++	}()
++	if !p.AliveForTestUrl(f.testUrl) {
++		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++		defer cancel()
++		expectedStatus, _ := utils.NewUnsignedRanges[uint16](f.expectedStatus)
++		_, _ = p.URLTest(ctx, f.testUrl, expectedStatus)
++	}
++	return nil
++}
++
++func (f *PhiFallback) ForceSet(name string) {
++	f.mu.Lock()
++	f.selected = name
++	delete(f.states, name)
++	f.mu.Unlock()
++}
++
++func (f *PhiFallback) Providers() []P.ProxyProvider {
++	return f.providers
++}
++
++func (f *PhiFallback) Proxies() []C.Proxy {
++	return f.GetProxies(false)
++}
++
++func NewPhiFallback(option GroupCommonOption, phiOption PhiFallbackOption, emptyFallback C.Proxy, providers []P.ProxyProvider) (*PhiFallback, error) {
++	phiThresh := phiOption.PhiThreshold
++	if phiThresh <= 0 {
++		phiThresh = phiDefaultThreshold
++	}
++	baseQ := phiDefaultQuarantine
++	if phiOption.QuarantineSeconds > 0 {
++		baseQ = time.Duration(phiOption.QuarantineSeconds) * time.Second
++	}
++	strikes := phiOption.SoftStrikes
++	if strikes <= 0 {
++		strikes = phiDefaultSoftStrikes
++	}
++	preData := true
++	if phiOption.PreDataFallback != nil {
++		preData = *phiOption.PreDataFallback
++	}
++
++	initVers := make([]uint32, len(providers))
++	for i, pd := range providers {
++		initVers[i] = pd.Version()
++	}
++
++	return &PhiFallback{
++		GroupBase: NewGroupBase(GroupBaseOption{
++			Name:           option.Name,
++			Type:           C.Fallback,
++			Hidden:         option.Hidden,
++			Icon:           option.Icon,
++			Filter:         option.Filter,
++			ExcludeFilter:  option.ExcludeFilter,
++			ExcludeType:    option.ExcludeType,
++			TestTimeout:    option.TestTimeout,
++			MaxFailedTimes: option.MaxFailedTimes,
++			EmptyFallback:  emptyFallback,
++			Providers:      providers,
++		}),
++		disableUDP:       option.DisableUDP,
++		testUrl:          option.URL,
++		expectedStatus:   option.ExpectedStatus,
++		phiThreshold:     phiThresh,
++		baseQuarantine:   baseQ,
++		softStrikes:      strikes,
++		preDataFallback:  preData,
++		states:           make(map[string]*phiProxyState, 16),
++		providerVersions: initVers,
++	}, nil
++}
+diff --git a/adapter/outboundgroup/phi_fallback_test.go b/adapter/outboundgroup/phi_fallback_test.go
+new file mode 100644
+index 0000000..350db77
+--- /dev/null
++++ b/adapter/outboundgroup/phi_fallback_test.go
+@@ -0,0 +1,753 @@
++package outboundgroup
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"math"
++	"sync"
++	"sync/atomic"
++	"syscall"
++	"testing"
++	"time"
++
++	"github.com/metacubex/mihomo/adapter"
++	"github.com/metacubex/mihomo/adapter/outbound"
++	"github.com/metacubex/mihomo/adapter/provider"
++	"github.com/metacubex/mihomo/common/utils"
++	C "github.com/metacubex/mihomo/constant"
++	P "github.com/metacubex/mihomo/constant/provider"
++)
++
++type stubConn struct {
++	C.Conn
++	chains        C.Chain
++	needHandshake bool
++	writeErr      error
++}
++
++func (c *stubConn) Chains() C.Chain                    { return c.chains }
++func (c *stubConn) ProviderChains() C.Chain            { return nil }
++func (c *stubConn) AppendToChains(a C.ProxyAdapter)    { c.chains = append(c.chains, a.Name()) }
++func (c *stubConn) Read(b []byte) (int, error)         { return 0, errors.New("eof") }
++func (c *stubConn) Write(b []byte) (int, error)        { return len(b), c.writeErr }
++func (c *stubConn) Close() error                       { return nil }
++func (c *stubConn) SetDeadline(t time.Time) error      { return nil }
++func (c *stubConn) SetReadDeadline(t time.Time) error  { return nil }
++func (c *stubConn) SetWriteDeadline(t time.Time) error { return nil }
++func (c *stubConn) NeedHandshake() bool                { return c.needHandshake }
++
++type stubPacketConn struct {
++	C.PacketConn
++	chains C.Chain
++}
++
++func (p *stubPacketConn) Chains() C.Chain                 { return p.chains }
++func (p *stubPacketConn) ProviderChains() C.Chain         { return nil }
++func (p *stubPacketConn) AppendToChains(a C.ProxyAdapter) { p.chains = append(p.chains, a.Name()) }
++func (p *stubPacketConn) Close() error                    { return nil }
++
++type stubAdapter struct {
++	*outbound.Base
++	errMu          sync.RWMutex
++	failErr        error
++	packetErr      error
++	dialDelay      time.Duration
++	needHandshake  bool
++	writeErr       error
++	urlTestFn      func(ctx context.Context, url string, expectedStatus utils.IntRanges[uint16]) (uint16, error)
++	dialCount      atomic.Int64
++	packetCount    atomic.Int64
++}
++
++func newStubProxy(name string, initErr error) (*stubAdapter, C.Proxy) {
++	return newStubProxyTyped(name, C.Trojan, initErr)
++}
++
++func newStubProxyTyped(name string, typ C.AdapterType, initErr error) (*stubAdapter, C.Proxy) {
++	a := &stubAdapter{
++		Base:    outbound.NewBase(outbound.BaseOption{Name: name, Type: typ}),
++		failErr: initErr,
++	}
++	return a, adapter.NewProxy(a)
++}
++
++func (a *stubAdapter) setErr(err error) {
++	a.errMu.Lock()
++	a.failErr = err
++	a.errMu.Unlock()
++}
++
++func (a *stubAdapter) DialContext(ctx context.Context, metadata *C.Metadata) (C.Conn, error) {
++	a.dialCount.Add(1)
++	a.errMu.RLock()
++	err := a.failErr
++	d := a.dialDelay
++	nh := a.needHandshake
++	we := a.writeErr
++	a.errMu.RUnlock()
++	if d > 0 {
++		time.Sleep(d)
++	}
++	if err != nil {
++		return nil, err
++	}
++	c := &stubConn{needHandshake: nh, writeErr: we}
++	c.AppendToChains(a)
++	return c, nil
++}
++
++func (a *stubAdapter) ListenPacketContext(ctx context.Context, metadata *C.Metadata) (C.PacketConn, error) {
++	a.packetCount.Add(1)
++	a.errMu.RLock()
++	err := a.packetErr
++	a.errMu.RUnlock()
++	if err != nil {
++		return nil, err
++	}
++	pc := &stubPacketConn{}
++	pc.AppendToChains(a)
++	return pc, nil
++}
++
++func (a *stubAdapter) URLTest(ctx context.Context, url string, expectedStatus utils.IntRanges[uint16]) (uint16, error) {
++	if a.urlTestFn != nil {
++		return a.urlTestFn(ctx, url, expectedStatus)
++	}
++	return 50, nil
++}
++
++type fakeVersionedProvider struct {
++	P.ProxyProvider
++	mu      sync.RWMutex
++	version uint32
++	proxies []C.Proxy
++}
++
++func (fp *fakeVersionedProvider) Name() string            { return "fake-prov" }
++func (fp *fakeVersionedProvider) Type() P.ProviderType    { return P.Proxy }
++func (fp *fakeVersionedProvider) VehicleType() P.VehicleType { return P.Compatible }
++func (fp *fakeVersionedProvider) Version() uint32 {
++	fp.mu.RLock()
++	defer fp.mu.RUnlock()
++	return fp.version
++}
++func (fp *fakeVersionedProvider) Proxies() []C.Proxy {
++	fp.mu.RLock()
++	defer fp.mu.RUnlock()
++	return fp.proxies
++}
++func (fp *fakeVersionedProvider) Touch()       {}
++func (fp *fakeVersionedProvider) HealthCheck() {}
++func (fp *fakeVersionedProvider) bump(newProxies []C.Proxy) {
++	fp.mu.Lock()
++	fp.version++
++	fp.proxies = newProxies
++	fp.mu.Unlock()
++}
++
++func makeTestPhiFallback(t *testing.T, proxies []C.Proxy, qSec int) *PhiFallback {
++	t.Helper()
++	expected, _ := utils.NewUnsignedRanges[uint16]("204")
++	hc := provider.NewHealthCheck(proxies, "https://cp.cloudflare.com/generate_204", 2000, 300, true, expected)
++	pd, err := provider.NewCompatibleProvider("test-phi", proxies, hc)
++	if err != nil {
++		t.Fatalf("NewCompatibleProvider failed: %v", err)
++	}
++	_, empty := newStubProxy("EMPTY", nil)
++	grp, err := NewPhiFallback(
++		GroupCommonOption{Name: "PHI-TEST", Type: "phi-fallback", URL: "https://cp.cloudflare.com/generate_204", ExpectedStatus: "204", Lazy: true},
++		PhiFallbackOption{PhiThreshold: 3.0, QuarantineSeconds: qSec, SoftStrikes: 2},
++		empty,
++		[]P.ProxyProvider{pd},
++	)
++	if err != nil {
++		t.Fatalf("NewPhiFallback failed: %v", err)
++	}
++	return grp
++}
++
++func TestPhiFallbackHardFailQuarantineAndPreDataFallback(t *testing.T) {
++	a1, p1 := newStubProxy("P-PRIMARY", errors.New("dial tcp 127.0.0.1:443: connect: connection refused"))
++	a2, p2 := newStubProxy("P-BACKUP", nil)
++
++	grp := makeTestPhiFallback(t, []C.Proxy{p1, p2}, 15)
++	fakeNow := time.Date(2026, 12, 25, 0, 0, 0, 0, time.UTC)
++	grp.nowFn = func() time.Time { return fakeNow }
++
++	// First dial fails on P-PRIMARY -> quarantined immediately AND pre-data fallback succeeds via P-BACKUP!
++	conn, err := grp.DialContext(context.Background(), &C.Metadata{Host: "example.com", DstPort: 443})
++	if err != nil {
++		t.Fatalf("expected pre-data fallback to succeed, got err: %v", err)
++	}
++	_ = conn.Close()
++	if got := grp.Now(); got != "P-BACKUP" {
++		t.Fatalf("expected P-PRIMARY quarantined and P-BACKUP selected, got %s", got)
++	}
++	if a1.dialCount.Load() != 1 || a2.dialCount.Load() != 1 {
++		t.Fatalf("expected 1 dial on primary and 1 on backup, got p1=%d p2=%d", a1.dialCount.Load(), a2.dialCount.Load())
++	}
++
++	// Next dial goes DIRECTLY to P-BACKUP without hitting quarantined P-PRIMARY!
++	conn2, err := grp.DialContext(context.Background(), &C.Metadata{Host: "example.com", DstPort: 443})
++	if err != nil {
++		t.Fatalf("second dial failed: %v", err)
++	}
++	_ = conn2.Close()
++	if a1.dialCount.Load() != 1 || a2.dialCount.Load() != 2 {
++		t.Fatalf("quarantined primary should not be retried during hold-down: p1=%d p2=%d", a1.dialCount.Load(), a2.dialCount.Load())
++	}
++
++	// After quarantine hold-down expires and primary recovers, selection returns smoothly to P-PRIMARY
++	a1.setErr(nil)
++	fakeNow = fakeNow.Add(20 * time.Second)
++	if got := grp.Now(); got != "P-PRIMARY" {
++		t.Fatalf("expected recovery to P-PRIMARY after hold-down expiry, got %s", got)
++	}
++}
++
++func TestPhiFallbackBoundedStateAndConcurrencyRace(t *testing.T) {
++	_, p1 := newStubProxy("N1", nil)
++	_, p2 := newStubProxy("N2", nil)
++	grp := makeTestPhiFallback(t, []C.Proxy{p1, p2}, 10)
++
++	// Verify bounded state map under 400 synthetic proxy names
++	for i := 0; i < 400; i++ {
++		grp.recordDialSuccess(fmt.Sprintf("node-%d", i), 25.0+float64(i%10))
++	}
++	grp.mu.RLock()
++	nStates := len(grp.states)
++	grp.mu.RUnlock()
++	if nStates > phiMaxTrackedProxies {
++		t.Fatalf("state map exceeded bound: %d > %d", nStates, phiMaxTrackedProxies)
++	}
++
++	// 64-goroutine concurrent stress test (verified with `go test -race`)
++	var wg sync.WaitGroup
++	for g := 0; g < 64; g++ {
++		wg.Add(1)
++		go func(id int) {
++			defer wg.Done()
++			for i := 0; i < 50; i++ {
++				if i%7 == 0 {
++					grp.recordDialFailure("N1", C.Trojan, 2500.0, errors.New("i/o timeout"))
++				} else {
++					grp.recordDialSuccess("N1", 40.0)
++				}
++				_ = grp.Now()
++				_, _ = grp.DialContext(context.Background(), &C.Metadata{Host: "example.com", DstPort: 443})
++				_, _ = grp.MarshalJSON()
++			}
++		}(g)
++	}
++	wg.Wait()
++}
++
++func TestPhiFallbackFastFailDecoupledFromRightTail(t *testing.T) {
++	_, p1 := newStubProxy("P1", nil)
++	_, p2 := newStubProxy("P2", nil)
++	grp := makeTestPhiFallback(t, []C.Proxy{p1, p2}, 15)
++	now := time.Date(2026, 12, 25, 1, 0, 0, 0, time.UTC)
++	grp.nowFn = func() time.Time { return now }
++
++	// Build a healthy RTT baseline around 80ms (non-hard failure case).
++	for i := 0; i < 16; i++ {
++		grp.recordDialSuccess("P1", 80.0+float64(i%5-2)*2.0)
++	}
++
++	// A 2ms non-hard handshake failure MUST NOT yield a low "healthy" phi via right-tail erfc!
++	grp.recordDialFailure("P1", C.Trojan, 2.0, errors.New("tls: certificate revoked"))
++	grp.mu.RLock()
++	st := grp.states["P1"]
++	phi, tailPhi, errPhi := st.lastPhi, st.lastTailPhi, st.lastErrPhi
++	grp.mu.RUnlock()
++	if tailPhi != 0 {
++		t.Fatalf("fast failure should have tailPhi=0 (right-tail does not apply), got %v", tailPhi)
++	}
++	if errPhi < 3.0 || phi < 3.0 {
++		t.Fatalf("fast failure MUST yield high suspicion >= 3.0, got phi=%v errPhi=%v", phi, errPhi)
++	}
++	if !grp.isQuarantined("P1", now) {
++		t.Fatalf("fast failure exceeding phiThreshold should quarantine P1")
++	}
++
++	// Also test the 220ms baseline / 6ms fast fail counterexample from #088.
++	for i := 0; i < 16; i++ {
++		grp.recordDialSuccess("P2", 220.0+float64(i%7-3)*10.0)
++	}
++	grp.recordDialFailure("P2", C.Trojan, 6.0, errors.New("auth rejected"))
++	if !grp.isQuarantined("P2", now) {
++		t.Fatalf("6ms failure on 220ms baseline MUST trigger quarantine")
++	}
++
++	// A single near-mean soft error (78ms vs 80ms) should NOT over-react on strike 1 (softStrikes=2).
++	_, p3 := newStubProxy("P3", nil)
++	grp2 := makeTestPhiFallback(t, []C.Proxy{p3}, 15)
++	grp2.nowFn = func() time.Time { return now }
++	for i := 0; i < 16; i++ {
++		grp2.recordDialSuccess("P3", 80.0+float64(i%5-2)*2.0)
++	}
++	grp2.recordDialFailure("P3", C.Trojan, 78.0, errors.New("transient soft blip"))
++	if grp2.isQuarantined("P3", now) {
++		t.Fatalf("single near-mean soft error should not quarantine before softStrikes=2")
++	}
++}
++
++func TestPhiFallbackSubMillisecondSamplesAdvanceWindow(t *testing.T) {
++	_, p1 := newStubProxy("LOOP", nil)
++	grp := makeTestPhiFallback(t, []C.Proxy{p1}, 10)
++	cur := time.Date(2026, 12, 25, 2, 0, 0, 0, time.UTC)
++	grp.nowFn = func() time.Time { return cur }
++
++	// Convert 400us with durationMs -> MUST NOT truncate to 0!
++	if got := durationMs(400 * time.Microsecond); got <= 0 || math.Abs(got-0.4) > 1e-6 {
++		t.Fatalf("expected 0.4ms from durationMs(400us), got %v", got)
++	}
++	for i := 0; i < 5; i++ {
++		grp.recordDialSuccess("LOOP", durationMs(350*time.Microsecond+time.Duration(i*10)*time.Microsecond))
++	}
++	grp.mu.RLock()
++	latCount := grp.states["LOOP"].latCount
++	grp.mu.RUnlock()
++	if latCount != 5 {
++		t.Fatalf("sub-ms samples MUST advance latCount to 5, got %d", latCount)
++	}
++	// A 30s timeout stall on a 0.37ms link MUST now trigger right-tail quarantine on strike 1!
++	grp.recordDialFailure("LOOP", C.Trojan, 30000.0, errors.New("i/o timeout"))
++	if !grp.isQuarantined("LOOP", cur) {
++		t.Fatalf("expected sub-ms baseline to detect 30s timeout immediately")
++	}
++}
++
++func TestPhiFallbackMonotonicAcrossColdStartBoundary(t *testing.T) {
++	// With latCount=1 vs latCount=2 and identical 2 failures, phi MUST NOT drop (#090).
++	s1 := &phiProxyState{}
++	s1.recordSuccess(80.0, time.Now())
++	s1.consecFails = 2
++	s1.recordOutcome(false)
++	s1.recordOutcome(false)
++	phi1, _, _ := s1.computeFailureSuspicion(10.0, false)
++
++	s2 := &phiProxyState{}
++	s2.recordSuccess(80.0, time.Now())
++	s2.recordSuccess(80.0, time.Now())
++	s2.consecFails = 2
++	s2.recordOutcome(false)
++	s2.recordOutcome(false)
++	phi2, _, _ := s2.computeFailureSuspicion(10.0, false)
++
++	if phi2 < phi1 {
++		t.Fatalf("phi MUST be monotonic crossing latCount=1->2: latCount=1 got %v, latCount=2 got %v", phi1, phi2)
++	}
++}
++
++func TestPhiFallbackHighRTTLowJitterAndNo1e12Cap(t *testing.T) {
++	// #091: mu=260ms, sigma=2ms, sample=370ms must be detected with high phi (not inflated to 39ms sigma).
++	s := &phiProxyState{}
++	now := time.Now()
++	for i := 0; i < 16; i++ {
++		if i%2 == 0 {
++			s.recordSuccess(258.0, now)
++		} else {
++			s.recordSuccess(262.0, now)
++		}
++	}
++	s.consecFails = 1
++	s.recordOutcome(false)
++	phi, tailPhi, _ := s.computeFailureSuspicion(370.0, false)
++	if tailPhi < 10.0 {
++		t.Fatalf("expected high tailPhi for 370ms on 260±2ms link, got tailPhi=%v phi=%v", tailPhi, phi)
++	}
++
++	// #092: extreme timeout must NOT be capped at 12.0 + 1.1 = 13.1 (so phiThreshold=16.0 triggers on strike 1).
++	phiExtreme, tailExtreme, _ := s.computeFailureSuspicion(30000.0, false)
++	if tailExtreme <= 12.0 || phiExtreme < 16.0 {
++		t.Fatalf("expected uncapped tail > 12.0 and phi >= 16.0 for 30s timeout, got tail=%v phi=%v", tailExtreme, phiExtreme)
++	}
++}
++
++func TestPhiFallbackHardErrorNoSubstringEOF(t *testing.T) {
++	if isHardDialError(errors.New("lookup geofence-gateway: no such host")) {
++		t.Fatalf("substring 'eof' inside 'geofence' MUST NOT be classified as hard dial error")
++	}
++	if isHardDialError(errors.New("lookup videofeed-service: no such host")) {
++		t.Fatalf("substring 'eof' inside 'videofeed' MUST NOT be classified as hard dial error")
++	}
++	if isHardDialError(context.Canceled) {
++		t.Fatalf("context.Canceled MUST NOT be classified as hard dial error")
++	}
++	if !isHardDialError(io.EOF) || !isHardDialError(io.ErrUnexpectedEOF) {
++		t.Fatalf("io.EOF and io.ErrUnexpectedEOF MUST be hard dial errors")
++	}
++	if !isHardDialError(fmt.Errorf("wrapped: %w", syscall.ECONNREFUSED)) {
++		t.Fatalf("wrapped syscall.ECONNREFUSED MUST be hard dial error")
++	}
++}
++
++func TestPhiFallbackDeferredHandshakeNoDoubleSuccess(t *testing.T) {
++	a1, p1 := newStubProxy("HS-NODE", nil)
++	a1.needHandshake = true
++	grp := makeTestPhiFallback(t, []C.Proxy{p1}, 10)
++	cur := time.Date(2026, 12, 25, 3, 0, 0, 0, time.UTC)
++	grp.nowFn = func() time.Time { return cur }
++
++	conn, err := grp.DialContext(context.Background(), &C.Metadata{Host: "example.com", DstPort: 443})
++	if err != nil {
++		t.Fatalf("DialContext failed: %v", err)
++	}
++	// Before first write completes, success MUST NOT be recorded yet!
++	grp.mu.RLock()
++	_, exists := grp.states["HS-NODE"]
++	grp.mu.RUnlock()
++	if exists {
++		t.Fatalf("deferred handshake conn must NOT record success before first-write callback")
++	}
++
++	// Simulate 42.5ms handshake duration on first write.
++	cur = cur.Add(42500 * time.Microsecond)
++	if _, err := conn.Write([]byte("hello")); err != nil {
++		t.Fatalf("first write failed: %v", err)
++	}
++	grp.mu.RLock()
++	st := grp.states["HS-NODE"]
++	cnt := st.latCount
++	oc := st.outcomeCount
++	lat := st.latencies[0]
++	grp.mu.RUnlock()
++	if cnt != 1 || oc != 1 {
++		t.Fatalf("expected exactly 1 success recorded (no double count), got latCount=%d outcomeCount=%d", cnt, oc)
++	}
++	if math.Abs(lat-42.5) > 0.01 {
++		t.Fatalf("expected recorded latency ~42.5ms, got %v", lat)
++	}
++	_ = conn.Close()
++
++	// Verify failed first-write uses real elapsed time (3.2ms), NOT hardcoded 5000ms.
++	// With only 1 latency sample (latCount=1), a 3.2ms non-hard error must NOT fabricate a huge tailPhi
++	// (the old code injected hardcoded 5000ms!).
++	a1.writeErr = errors.New("handshake reset")
++	t0 := cur
++	conn2, err := grp.DialContext(context.Background(), &C.Metadata{Host: "example.com", DstPort: 443})
++	if err != nil {
++		t.Fatalf("second DialContext failed: %v", err)
++	}
++	cur = t0.Add(3200 * time.Microsecond)
++	_, _ = conn2.Write([]byte("boom"))
++	_ = conn2.Close()
++	grp.mu.RLock()
++	st = grp.states["HS-NODE"]
++	tailAfterFail := st.lastTailPhi
++	grp.mu.RUnlock()
++	if tailAfterFail != 0 {
++		t.Fatalf("failed handshake at 3.2ms must NOT inject fake 5000ms tailPhi, got %v", tailAfterFail)
++	}
++	// A second healthy sample enables fast-fail detection; next 3.2ms failure quarantines immediately.
++	a1.writeErr = nil
++	conn3, _ := grp.DialContext(context.Background(), &C.Metadata{Host: "example.com", DstPort: 443})
++	cur = cur.Add(42500 * time.Microsecond)
++	_, _ = conn3.Write([]byte("ok2"))
++	_ = conn3.Close()
++	a1.writeErr = errors.New("handshake reset")
++	conn4, _ := grp.DialContext(context.Background(), &C.Metadata{Host: "example.com", DstPort: 443})
++	cur = cur.Add(3200 * time.Microsecond)
++	_, _ = conn4.Write([]byte("boom2"))
++	_ = conn4.Close()
++	if !grp.isQuarantined("HS-NODE", cur) {
++		t.Fatalf("expected fast-fail handshake to quarantine HS-NODE once baseline established")
++	}
++}
++
++func TestPhiFallbackDisableUDPAndListenPacket(t *testing.T) {
++	a1, p1 := newStubProxy("UDP-TEST", nil)
++	expected, _ := utils.NewUnsignedRanges[uint16]("204")
++	hc := provider.NewHealthCheck([]C.Proxy{p1}, "https://cp.cloudflare.com/generate_204", 2000, 300, true, expected)
++	pd, _ := provider.NewCompatibleProvider("p", []C.Proxy{p1}, hc)
++	_, empty := newStubProxy("EMPTY", nil)
++
++	// With disableUDP=true, ListenPacketContext & UDP Unwrap must reject UDP.
++	grpDisabled, _ := NewPhiFallback(
++		GroupCommonOption{Name: "NO-UDP", Type: "phi-fallback", URL: "https://cp.cloudflare.com/generate_204", ExpectedStatus: "204", DisableUDP: true},
++		PhiFallbackOption{},
++		empty,
++		[]P.ProxyProvider{pd},
++	)
++	if _, err := grpDisabled.ListenPacketContext(context.Background(), &C.Metadata{Host: "1.1.1.1", DstPort: 53}); !errors.Is(err, C.ErrNotSupport) {
++		t.Fatalf("expected ErrNotSupport when disableUDP=true, got %v", err)
++	}
++	if u := grpDisabled.Unwrap(&C.Metadata{NetWork: C.UDP}, false); u != nil {
++		t.Fatalf("expected nil from Unwrap on UDP when disableUDP=true, got %v", u)
++	}
++	if a1.packetCount.Load() != 0 {
++		t.Fatalf("underlying proxy should not be dialed when disableUDP=true")
++	}
++
++	// With disableUDP=false: ErrNotSupport MUST NOT quarantine TCP proxy (#070).
++	grp := makeTestPhiFallback(t, []C.Proxy{p1}, 15)
++	a1.packetErr = C.ErrNotSupport
++	for i := 0; i < 3; i++ {
++		_, _ = grp.ListenPacketContext(context.Background(), &C.Metadata{Host: "1.1.1.1", DstPort: 53})
++	}
++	if grp.isQuarantined("UDP-TEST", grp.now()) {
++		t.Fatalf("ErrNotSupport from ListenPacketContext MUST NOT quarantine TCP proxy")
++	}
++
++	// Real UDP hard error DOES quarantine and triggers onDialFailed.
++	a1.packetErr = errors.New("connection refused")
++	_, err := grp.ListenPacketContext(context.Background(), &C.Metadata{Host: "1.1.1.1", DstPort: 53})
++	if err == nil {
++		t.Fatalf("expected UDP error")
++	}
++	if !grp.isQuarantined("UDP-TEST", grp.now()) {
++		t.Fatalf("expected real UDP connection refused error to quarantine proxy")
++	}
++}
++
++func TestPhiFallbackEmptyProxiesGuard(t *testing.T) {
++	grp, err := NewPhiFallback(
++		GroupCommonOption{Name: "EMPTY-TEST", Type: "phi-fallback"},
++		PhiFallbackOption{},
++		nil,
++		nil,
++	)
++	if err != nil {
++		t.Fatalf("NewPhiFallback failed: %v", err)
++	}
++	if got := grp.Now(); got != "" {
++		t.Fatalf("expected empty string from Now() on empty group, got %q", got)
++	}
++	if grp.SupportUDP() {
++		t.Fatalf("expected SupportUDP()=false on empty group")
++	}
++	if grp.IsL3Protocol(&C.Metadata{}) {
++		t.Fatalf("expected IsL3Protocol()=false on empty group")
++	}
++	if _, err := grp.DialContext(context.Background(), &C.Metadata{}); err == nil {
++		t.Fatalf("expected error from DialContext on empty group")
++	}
++	if _, err := grp.ListenPacketContext(context.Background(), &C.Metadata{}); err == nil {
++		t.Fatalf("expected error from ListenPacketContext on empty group")
++	}
++	if _, err := grp.MarshalJSON(); err != nil {
++		t.Fatalf("MarshalJSON must not panic on empty group: %v", err)
++	}
++}
++
++func TestPhiFallbackForceSetClearsQuarantineAndMarshalJSONReadOnly(t *testing.T) {
++	_, p1 := newStubProxy("P1", nil)
++	_, p2 := newStubProxy("P2", nil)
++	grp := makeTestPhiFallback(t, []C.Proxy{p1, p2}, 30)
++	cur := time.Date(2026, 12, 25, 4, 0, 0, 0, time.UTC)
++	grp.nowFn = func() time.Time { return cur }
++
++	// Lock P2, then quarantine P2.
++	if err := grp.Set("P2"); err != nil {
++		t.Fatalf("Set(P2) failed: %v", err)
++	}
++	grp.recordDialFailure("P2", C.Trojan, 5.0, errors.New("connection refused"))
++
++	// MarshalJSON MUST be read-only and MUST NOT clear f.selected!
++	raw, err := grp.MarshalJSON()
++	if err != nil {
++		t.Fatalf("MarshalJSON failed: %v", err)
++	}
++	var payload map[string]any
++	if err := json.Unmarshal(raw, &payload); err != nil {
++		t.Fatalf("unmarshal failed: %v", err)
++	}
++	if payload["fixed"] != "P2" {
++		t.Fatalf("expected fixed=P2 in JSON, got %v", payload["fixed"])
++	}
++	if payload["now"] != "P1" {
++		t.Fatalf("expected now=P1 while P2 quarantined, got %v", payload["now"])
++	}
++	grp.mu.RLock()
++	sel := grp.selected
++	grp.mu.RUnlock()
++	if sel != "P2" {
++		t.Fatalf("MarshalJSON must NOT mutate f.selected, got %q", sel)
++	}
++
++	// ForceSet MUST clear quarantine on P2 so it immediately becomes selected again.
++	grp.ForceSet("P2")
++	if grp.isQuarantined("P2", cur) {
++		t.Fatalf("ForceSet MUST clear quarantine state")
++	}
++	if got := grp.Now(); got != "P2" {
++		t.Fatalf("expected Now()=P2 right after ForceSet(P2), got %s", got)
++	}
++}
++
++func TestPhiFallbackEvictionProtectsQuarantinedEntries(t *testing.T) {
++	_, p1 := newStubProxy("HOT-DOWN", nil)
++	grp := makeTestPhiFallback(t, []C.Proxy{p1}, 60)
++	cur := time.Date(2026, 12, 25, 5, 0, 0, 0, time.UTC)
++	grp.nowFn = func() time.Time { return cur }
++
++	grp.recordDialFailure("HOT-DOWN", C.Trojan, 5.0, errors.New("connection refused"))
++	for i := 0; i < 300; i++ {
++		cur = cur.Add(10 * time.Millisecond)
++		grp.recordDialSuccess(fmt.Sprintf("healthy-%d", i), 20.0)
++	}
++	if !grp.isQuarantined("HOT-DOWN", cur) {
++		t.Fatalf("actively quarantined entry MUST be protected from healthy LRU eviction")
++	}
++}
++
++func TestPhiFallbackExemptAdaptersAndCanceled(t *testing.T) {
++	_, pDirect := newStubProxyTyped("DIRECT", C.Direct, nil)
++	_, pReject := newStubProxyTyped("REJECT", C.Reject, nil)
++	_, pTrojan := newStubProxyTyped("TJ", C.Trojan, nil)
++	grp := makeTestPhiFallback(t, []C.Proxy{pDirect, pReject, pTrojan}, 20)
++	cur := grp.now()
++
++	grp.recordDialFailure("DIRECT", C.Direct, 1.0, errors.New("connection refused"))
++	grp.recordDialFailure("REJECT", C.Reject, 1.0, errors.New("connection refused"))
++	grp.recordDialFailure("TJ", C.Trojan, 1.0, context.Canceled)
++
++	if grp.isQuarantined("DIRECT", cur) || grp.isQuarantined("REJECT", cur) || grp.isQuarantined("TJ", cur) {
++		t.Fatalf("exempt adapters and context.Canceled MUST NOT be quarantined")
++	}
++}
++
++func TestPhiFallbackMultiHopPreDataFallbackAndSingleOnDialFailed(t *testing.T) {
++	a1, p1 := newStubProxy("P1", errors.New("connection refused"))
++	a2, p2 := newStubProxy("P2", errors.New("connection refused"))
++	a3, p3 := newStubProxy("P3", nil)
++	grp := makeTestPhiFallback(t, []C.Proxy{p1, p2, p3}, 15)
++
++	conn, err := grp.DialContext(context.Background(), &C.Metadata{Host: "example.com", DstPort: 443})
++	if err != nil {
++		t.Fatalf("expected 3-node multi-hop pre-data fallback to succeed via P3, got %v", err)
++	}
++	_ = conn.Close()
++	if a1.dialCount.Load() != 1 || a2.dialCount.Load() != 1 || a3.dialCount.Load() != 1 {
++		t.Fatalf("expected 1 dial each on P1/P2/P3, got %d/%d/%d", a1.dialCount.Load(), a2.dialCount.Load(), a3.dialCount.Load())
++	}
++
++	// Verify all-fail only reports group-level onDialFailed once per request (#068).
++	a3.setErr(errors.New("soft error"))
++	// Advance past quarantine so all 3 are tried on a fresh group.
++	b1, q1 := newStubProxy("Q1", errors.New("soft failure"))
++	b2, q2 := newStubProxy("Q2", errors.New("soft failure"))
++	grp2 := makeTestPhiFallback(t, []C.Proxy{q1, q2}, 15)
++	grp2.maxFailedTimes = 100
++	_, err = grp2.DialContext(context.Background(), &C.Metadata{Host: "example.com", DstPort: 443})
++	if err == nil {
++		t.Fatalf("expected error when all nodes fail")
++	}
++	time.Sleep(30 * time.Millisecond)
++	grp2.failedTestMux.Lock()
++	ft := grp2.failedTimes
++	grp2.failedTestMux.Unlock()
++	if ft != 1 {
++		t.Fatalf("expected exactly 1 group-level onDialFailed per DialContext, got %d (dials=%d/%d)", ft, b1.dialCount.Load(), b2.dialCount.Load())
++	}
++}
++
++func TestPhiFallbackHalfOpenRecoveryDecayAndProviderVersion(t *testing.T) {
++	_, p1 := newStubProxy("V1", nil)
++	fp := &fakeVersionedProvider{version: 1, proxies: []C.Proxy{p1}}
++	_, empty := newStubProxy("EMPTY", nil)
++	grp, err := NewPhiFallback(
++		GroupCommonOption{Name: "VER-TEST", Type: "phi-fallback", URL: "https://cp.cloudflare.com/generate_204", ExpectedStatus: "204"},
++		PhiFallbackOption{PhiThreshold: 3.0, QuarantineSeconds: 10, SoftStrikes: 2},
++		empty,
++		[]P.ProxyProvider{fp},
++	)
++	if err != nil {
++		t.Fatalf("NewPhiFallback failed: %v", err)
++	}
++	cur := time.Date(2026, 12, 25, 6, 0, 0, 0, time.UTC)
++	grp.nowFn = func() time.Time { return cur }
++
++	// Drive consecFails up to 4 (max backoff shift=3).
++	for i := 0; i < 4; i++ {
++		grp.recordDialFailure("V1", C.Trojan, 5.0, errors.New("connection refused"))
++	}
++	// Advance past quarantine expiry -> half-open decay resets consecFails to softStrikes-1 (=1).
++	cur = cur.Add(120 * time.Second)
++	grp.mu.Lock()
++	st := grp.getOrCreateLocked("V1", cur)
++	cf := st.consecFails
++	grp.mu.Unlock()
++	if cf != 1 {
++		t.Fatalf("expected half-open consecFails decay to 1, got %d", cf)
++	}
++
++	// Re-quarantine, then bump provider version -> stale quarantine MUST be invalidated (#072).
++	grp.recordDialFailure("V1", C.Trojan, 5.0, errors.New("connection refused"))
++	if !grp.isQuarantined("V1", cur) {
++		t.Fatalf("expected V1 quarantined before provider reload")
++	}
++	_, p1New := newStubProxy("V1", nil)
++	fp.bump([]C.Proxy{p1New})
++	_ = grp.findBestProxy(true, nil)
++	if grp.isQuarantined("V1", cur) {
++		t.Fatalf("expected provider version bump to clear stale quarantine")
++	}
++}
++
++type aliveOverrideProxy struct {
++	C.Proxy
++	alive     atomic.Bool
++	urlTestFn func(ctx context.Context, url string, expectedStatus utils.IntRanges[uint16]) (uint16, error)
++}
++
++func (p *aliveOverrideProxy) AliveForTestUrl(url string) bool { return p.alive.Load() }
++func (p *aliveOverrideProxy) URLTest(ctx context.Context, url string, expectedStatus utils.IntRanges[uint16]) (uint16, error) {
++	if p.urlTestFn != nil {
++		return p.urlTestFn(ctx, url, expectedStatus)
++	}
++	return 50, nil
++}
++
++func TestPhiFallbackSetGuardAndPass2AlivePreference(t *testing.T) {
++	// #074: Concurrent findBestProxy(true) during Set() URLTest warm-up must NOT clear f.selected.
++	_, raw1 := newStubProxy("A1", nil)
++	_, raw2 := newStubProxy("A2", nil)
++	p1 := &aliveOverrideProxy{Proxy: raw1}
++	p2 := &aliveOverrideProxy{Proxy: raw2}
++	p1.alive.Store(true)
++	p2.alive.Store(false)
++
++	urlTestStarted := make(chan struct{})
++	urlTestRelease := make(chan struct{})
++	p2.urlTestFn = func(ctx context.Context, url string, expectedStatus utils.IntRanges[uint16]) (uint16, error) {
++		close(urlTestStarted)
++		<-urlTestRelease
++		p2.alive.Store(true)
++		return 50, nil
++	}
++
++	grp := makeTestPhiFallback(t, []C.Proxy{p1, p2}, 15)
++	done := make(chan error, 1)
++	go func() {
++		done <- grp.Set("A2")
++	}()
++	<-urlTestStarted
++	// Concurrent mutable lookup sees p2.AliveForTestUrl()==false while Set() is warming it up.
++	_ = grp.findBestProxy(true, nil)
++	grp.mu.RLock()
++	selDuring := grp.selected
++	grp.mu.RUnlock()
++	close(urlTestRelease)
++	if err := <-done; err != nil {
++		t.Fatalf("Set(A2) failed: %v", err)
++	}
++	if selDuring != "A2" {
++		t.Fatalf("concurrent findBestProxy must NOT wipe selected during Set() URLTest, got %q", selDuring)
++	}
++
++	// #064: Pass 2 must prefer an ALIVE quarantined primary (P1) over a probe-DEAD unquarantined tail (P2).
++	p1.alive.Store(true)
++	p2.alive.Store(false)
++	grp2 := makeTestPhiFallback(t, []C.Proxy{p1, p2}, 30)
++	cur := time.Date(2026, 12, 25, 7, 0, 0, 0, time.UTC)
++	grp2.nowFn = func() time.Time { return cur }
++	grp2.recordDialFailure("A1", C.Trojan, 5.0, errors.New("connection refused"))
++	if got := grp2.Now(); got != "A1" {
++		t.Fatalf("Pass 2 MUST prefer alive quarantined A1 over probe-dead A2, got %s", got)
++	}
++}

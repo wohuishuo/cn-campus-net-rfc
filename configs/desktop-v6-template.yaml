@@ -1,0 +1,918 @@
+{
+  "mixed-port": 17890,
+  "allow-lan": false,
+  "bind-address": "127.0.0.1",
+  "external-controller": "127.0.0.1:9090",
+  "secret": "CHANGE_ME_RANDOM_SECRET",
+  "mode": "rule",
+  "log-level": "warning",
+  "ipv6": false,
+  "unified-delay": true,
+  "tcp-concurrent": true,
+  "profile": {
+    "store-selected": true,
+    "store-fake-ip": true
+  },
+  "proxies": [
+    {
+      "name": "JP-HY2",
+      "type": "hysteria2",
+      "server": "node.example.test",
+      "port": 443,
+      "password": "PLACEHOLDER_HY2_PASSWORD",
+      "sni": "node.example.test",
+      "alpn": [
+        "h3"
+      ],
+      "skip-cert-verify": false,
+      "udp": true,
+      "down": "150 Mbps",
+      "up": "180 Mbps"
+    },
+    {
+      "name": "JP-TUIC",
+      "type": "tuic",
+      "server": "node.example.test",
+      "port": 8443,
+      "uuid": "00000000-0000-4000-8000-000000000001",
+      "password": "PLACEHOLDER_TUIC_PASSWORD",
+      "sni": "node.example.test",
+      "alpn": [
+        "h3"
+      ],
+      "congestion-controller": "bbr_meta_v1",
+      "udp-relay-mode": "native",
+      "skip-cert-verify": false,
+      "udp": true,
+      "max-udp-relay-packet-size": 1250
+    },
+    {
+      "name": "JP-ANYTLS-DIRECT",
+      "type": "anytls",
+      "server": "node.example.test",
+      "port": 8443,
+      "password": "PLACEHOLDER_ANYTLS_PASSWORD",
+      "sni": "node.example.test",
+      "skip-cert-verify": false,
+      "udp": true,
+      "client-fingerprint": "chrome"
+    },
+    {
+      "name": "JP-TROJAN-DIRECT",
+      "type": "trojan",
+      "server": "node.example.test",
+      "port": 9443,
+      "password": "PLACEHOLDER_TROJAN_PASSWORD",
+      "sni": "node.example.test",
+      "skip-cert-verify": false,
+      "udp": true,
+      "client-fingerprint": "chrome"
+    },
+    {
+      "name": "JP-SS-DIRECT",
+      "type": "ss",
+      "server": "node.example.test",
+      "port": 2443,
+      "cipher": "chacha20-ietf-poly1305",
+      "password": "PLACEHOLDER_SS_PASSWORD",
+      "plugin": "shadow-tls",
+      "plugin-opts": {
+        "host": "sni.example.test",
+        "password": "PLACEHOLDER_STLS_PASSWORD",
+        "version": 3
+      },
+      "udp": false
+    },
+    {
+      "name": "JP-GRPC-DIRECT",
+      "type": "vless",
+      "server": "node.example.test",
+      "port": 12443,
+      "uuid": "00000000-0000-4000-8000-000000000001",
+      "tls": true,
+      "network": "grpc",
+      "servername": "node.example.test",
+      "client-fingerprint": "chrome",
+      "grpc-opts": {
+        "grpc-service-name": "proxygrpc",
+        "max-connections": 2,
+        "ping-interval": 15,
+        "gun-resilient-recovery": true
+      },
+      "skip-cert-verify": false,
+      "udp": true
+    },
+    {
+      "name": "JP-REALITY-DIRECT",
+      "type": "vless",
+      "server": "node.example.test",
+      "port": 443,
+      "uuid": "00000000-0000-4000-8000-000000000001",
+      "tls": true,
+      "network": "tcp",
+      "servername": "sni.example.test",
+      "client-fingerprint": "chrome",
+      "flow": "xtls-rprx-vision",
+      "reality-opts": {
+        "public-key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "short-id": "01234567"
+      },
+      "skip-cert-verify": false,
+      "udp": true
+    }
+  ],
+  "proxy-groups": [
+    {
+      "name": "JP-STABLE",
+      "type": "select",
+      "proxies": [
+        "JP-AUTO",
+        "JP-QUIC-FAST",
+        "JP-TCP-BACKUP",
+        "JP-HY2",
+        "JP-TUIC",
+        "JP-ANYTLS-DIRECT",
+        "JP-TROJAN-DIRECT",
+        "JP-SS-DIRECT",
+        "JP-GRPC-DIRECT",
+        "JP-REALITY-DIRECT"
+      ]
+    },
+    {
+      "name": "JP-AUTO",
+      "type": "fallback",
+      "proxies": [
+        "JP-QUIC-FAST",
+        "JP-TCP-BACKUP"
+      ],
+      "url": "https://www.gstatic.com/generate_204",
+      "expected-status": "204",
+      "interval": 45,
+      "timeout": 5000,
+      "lazy": true,
+      "max-failed-times": 2
+    },
+    {
+      "name": "JP-QUIC-FAST",
+      "type": "fallback",
+      "proxies": [
+        "JP-HY2",
+        "JP-TUIC"
+      ],
+      "url": "https://www.gstatic.com/generate_204",
+      "expected-status": "204",
+      "interval": 30,
+      "timeout": 5000,
+      "lazy": true,
+      "max-failed-times": 2
+    },
+    {
+      "name": "JP-TCP-BACKUP",
+      "type": "fallback",
+      "proxies": [
+        "JP-ANYTLS-DIRECT",
+        "JP-TROJAN-DIRECT",
+        "JP-SS-DIRECT",
+        "JP-GRPC-DIRECT",
+        "JP-REALITY-DIRECT"
+      ],
+      "url": "https://www.gstatic.com/generate_204",
+      "expected-status": "204",
+      "interval": 45,
+      "timeout": 5000,
+      "lazy": true,
+      "max-failed-times": 2
+    }
+  ],
+  "dns": {
+    "enable": true,
+    "listen": "127.0.0.1:1053",
+    "ipv6": false,
+    "enhanced-mode": "fake-ip",
+    "fake-ip-range": "198.18.0.1/16",
+    "fake-ip-filter": [
+      "+.lan",
+      "+.local",
+      "+.home.arpa",
+      "+.internal",
+      "localhost",
+      "captive.apple.com",
+      "msftconnecttest.com",
+      "connectivitycheck.gstatic.com",
+      "connectivitycheck.platform.hicloud.com",
+      "+.qq.com",
+      "+.wechat.com",
+      "+.alipay.com",
+      "+.taobao.com",
+      "+.tmall.com",
+      "+.jd.com",
+      "+.baidu.com",
+      "+.bilibili.com",
+      "+.douyin.com",
+      "+.amap.com",
+      "+.163.com",
+      "+.126.com",
+      "+.weixin.qq.com",
+      "+.tenpay.com",
+      "+.qpic.cn",
+      "+.qlogo.cn",
+      "+.gtimg.com",
+      "+.myapp.com",
+      "+.myqcloud.com",
+      "+.alicdn.com",
+      "+.aliyuncs.com",
+      "+.aliyun.com",
+      "+.alibaba.com",
+      "+.aliimg.com",
+      "+.tbcache.com",
+      "+.dingtalk.com",
+      "+.ele.me",
+      "+.bytedance.com",
+      "+.byteimg.com",
+      "+.bytedns.net",
+      "+.pstatp.com",
+      "+.snssdk.com",
+      "+.toutiao.com",
+      "+.feishu.cn",
+      "+.volces.com",
+      "+.hdslb.com",
+      "+.bilivideo.com",
+      "+.biliapi.net",
+      "+.acgvideo.com",
+      "+.netease.com",
+      "+.music.126.net",
+      "+.ydstatic.com",
+      "+.youdao.com",
+      "+.pinduoduo.com",
+      "+.yangkeduo.com",
+      "+.meituan.com",
+      "+.dianping.com",
+      "+.sankuai.com",
+      "+.ctrip.com",
+      "+.qunar.com",
+      "+.12306.cn",
+      "+.didiglobal.com",
+      "+.xiaojukeji.com",
+      "+.zhihu.com",
+      "+.zhimg.com",
+      "+.weibo.com",
+      "+.sinaimg.cn",
+      "+.xiaohongshu.com",
+      "+.xhscdn.com",
+      "+.kuaishou.com",
+      "+.yximgs.com",
+      "+.douban.com",
+      "+.csdn.net",
+      "+.jianshu.com",
+      "+.juejin.cn",
+      "+.gitee.com",
+      "+.iqiyi.com",
+      "+.youku.com",
+      "+.mgtv.com",
+      "+.sohu.com",
+      "+.wps.cn",
+      "+.kdocs.cn",
+      "+.sogou.com",
+      "+.360.cn",
+      "+.mi.com",
+      "+.xiaomi.com",
+      "+.miui.com",
+      "+.huawei.com",
+      "+.hicloud.com",
+      "+.vmall.com",
+      "+.oppo.com",
+      "+.vivo.com",
+      "+.apple.com.cn",
+      "+.icloud.com.cn",
+      "+.windowsupdate.com",
+      "+.msn.cn",
+      "+.steamcontent.com",
+      "+.epicgames.cn",
+      "+.cn",
+      "+.edu.cn",
+      "+.gov.cn"
+    ],
+    "cache-algorithm": "lru",
+    "prefer-h3": false,
+    "respect-rules": true,
+    "default-nameserver": [
+      "223.5.5.5",
+      "1.12.12.12"
+    ],
+    "proxy-server-nameserver": [
+      "https://223.5.5.5/dns-query#DIRECT",
+      "https://1.12.12.12/dns-query#DIRECT"
+    ],
+    "direct-nameserver": [
+      "https://223.5.5.5/dns-query#DIRECT",
+      "https://1.12.12.12/dns-query#DIRECT"
+    ],
+    "nameserver": [
+      "https://1.1.1.1/dns-query#JP-AUTO",
+      "https://8.8.8.8/dns-query#JP-AUTO"
+    ],
+    "nameserver-policy": {
+      "+.lan": [
+        "system"
+      ],
+      "+.local": [
+        "system"
+      ],
+      "localhost": [
+        "system"
+      ],
+      "+.qq.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.wechat.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.alipay.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.taobao.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.tmall.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.jd.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.baidu.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.bilibili.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.douyin.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.amap.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.163.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.126.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.weixin.qq.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.tenpay.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.qpic.cn": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.qlogo.cn": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.gtimg.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.myapp.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.myqcloud.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.alicdn.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.aliyuncs.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.aliyun.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.alibaba.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.aliimg.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.tbcache.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.dingtalk.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.ele.me": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.bytedance.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.byteimg.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.bytedns.net": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.pstatp.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.snssdk.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.toutiao.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.feishu.cn": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.volces.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.hdslb.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.bilivideo.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.biliapi.net": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.acgvideo.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.netease.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.music.126.net": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.ydstatic.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.youdao.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.pinduoduo.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.yangkeduo.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.meituan.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.dianping.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.sankuai.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.ctrip.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.qunar.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.12306.cn": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.didiglobal.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.xiaojukeji.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.zhihu.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.zhimg.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.weibo.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.sinaimg.cn": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.xiaohongshu.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.xhscdn.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.kuaishou.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.yximgs.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.douban.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.csdn.net": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.jianshu.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.juejin.cn": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.gitee.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.iqiyi.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.youku.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.mgtv.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.sohu.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.wps.cn": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.kdocs.cn": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.sogou.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.360.cn": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.mi.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.xiaomi.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.miui.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.huawei.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.hicloud.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.vmall.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.oppo.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.vivo.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.apple.com.cn": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.icloud.com.cn": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.windowsupdate.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.msn.cn": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.steamcontent.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.epicgames.cn": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.cn": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.edu.cn": [
+        "system"
+      ],
+      "+.gov.cn": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "+.home.arpa": [
+        "system"
+      ],
+      "+.internal": [
+        "system"
+      ],
+      "captive.apple.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "msftconnecttest.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "connectivitycheck.gstatic.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ],
+      "connectivitycheck.platform.hicloud.com": [
+        "system",
+        "https://223.5.5.5/dns-query#DIRECT",
+        "https://1.12.12.12/dns-query#DIRECT"
+      ]
+    }
+  },
+  "rules": [
+    "DOMAIN,localhost,DIRECT",
+    "DOMAIN,captive.apple.com,DIRECT",
+    "DOMAIN,msftconnecttest.com,DIRECT",
+    "DOMAIN,connectivitycheck.gstatic.com,DIRECT",
+    "DOMAIN,connectivitycheck.platform.hicloud.com,DIRECT",
+    "DOMAIN-SUFFIX,icloud.com.cn,DIRECT",
+    "DOMAIN-SUFFIX,music.126.net,DIRECT",
+    "DOMAIN-SUFFIX,weixin.qq.com,DIRECT",
+    "DOMAIN-SUFFIX,apple.com.cn,DIRECT",
+    "DOMAIN-SUFFIX,windowsupdate.com,DIRECT",
+    "DOMAIN-SUFFIX,steamcontent.com,DIRECT",
+    "DOMAIN-SUFFIX,xiaohongshu.com,DIRECT",
+    "DOMAIN-SUFFIX,didiglobal.com,DIRECT",
+    "DOMAIN-SUFFIX,xiaojukeji.com,DIRECT",
+    "DOMAIN-SUFFIX,bilivideo.com,DIRECT",
+    "DOMAIN-SUFFIX,bytedance.com,DIRECT",
+    "DOMAIN-SUFFIX,pinduoduo.com,DIRECT",
+    "DOMAIN-SUFFIX,yangkeduo.com,DIRECT",
+    "DOMAIN-SUFFIX,acgvideo.com,DIRECT",
+    "DOMAIN-SUFFIX,aliyuncs.com,DIRECT",
+    "DOMAIN-SUFFIX,bilibili.com,DIRECT",
+    "DOMAIN-SUFFIX,dianping.com,DIRECT",
+    "DOMAIN-SUFFIX,dingtalk.com,DIRECT",
+    "DOMAIN-SUFFIX,epicgames.cn,DIRECT",
+    "DOMAIN-SUFFIX,kuaishou.com,DIRECT",
+    "DOMAIN-SUFFIX,myqcloud.com,DIRECT",
+    "DOMAIN-SUFFIX,ydstatic.com,DIRECT",
+    "DOMAIN-SUFFIX,alibaba.com,DIRECT",
+    "DOMAIN-SUFFIX,biliapi.net,DIRECT",
+    "DOMAIN-SUFFIX,bytedns.net,DIRECT",
+    "DOMAIN-SUFFIX,byteimg.com,DIRECT",
+    "DOMAIN-SUFFIX,hicloud.com,DIRECT",
+    "DOMAIN-SUFFIX,jianshu.com,DIRECT",
+    "DOMAIN-SUFFIX,meituan.com,DIRECT",
+    "DOMAIN-SUFFIX,netease.com,DIRECT",
+    "DOMAIN-SUFFIX,sankuai.com,DIRECT",
+    "DOMAIN-SUFFIX,tbcache.com,DIRECT",
+    "DOMAIN-SUFFIX,toutiao.com,DIRECT",
+    "DOMAIN-SUFFIX,alicdn.com,DIRECT",
+    "DOMAIN-SUFFIX,aliimg.com,DIRECT",
+    "DOMAIN-SUFFIX,alipay.com,DIRECT",
+    "DOMAIN-SUFFIX,aliyun.com,DIRECT",
+    "DOMAIN-SUFFIX,douban.com,DIRECT",
+    "DOMAIN-SUFFIX,douyin.com,DIRECT",
+    "DOMAIN-SUFFIX,huawei.com,DIRECT",
+    "DOMAIN-SUFFIX,pstatp.com,DIRECT",
+    "DOMAIN-SUFFIX,sinaimg.cn,DIRECT",
+    "DOMAIN-SUFFIX,snssdk.com,DIRECT",
+    "DOMAIN-SUFFIX,taobao.com,DIRECT",
+    "DOMAIN-SUFFIX,tenpay.com,DIRECT",
+    "DOMAIN-SUFFIX,volces.com,DIRECT",
+    "DOMAIN-SUFFIX,wechat.com,DIRECT",
+    "DOMAIN-SUFFIX,xhscdn.com,DIRECT",
+    "DOMAIN-SUFFIX,xiaomi.com,DIRECT",
+    "DOMAIN-SUFFIX,youdao.com,DIRECT",
+    "DOMAIN-SUFFIX,yximgs.com,DIRECT",
+    "DOMAIN-SUFFIX,baidu.com,DIRECT",
+    "DOMAIN-SUFFIX,ctrip.com,DIRECT",
+    "DOMAIN-SUFFIX,feishu.cn,DIRECT",
+    "DOMAIN-SUFFIX,gitee.com,DIRECT",
+    "DOMAIN-SUFFIX,gtimg.com,DIRECT",
+    "DOMAIN-SUFFIX,hdslb.com,DIRECT",
+    "DOMAIN-SUFFIX,home.arpa,DIRECT",
+    "DOMAIN-SUFFIX,iqiyi.com,DIRECT",
+    "DOMAIN-SUFFIX,juejin.cn,DIRECT",
+    "DOMAIN-SUFFIX,myapp.com,DIRECT",
+    "DOMAIN-SUFFIX,qunar.com,DIRECT",
+    "DOMAIN-SUFFIX,sogou.com,DIRECT",
+    "DOMAIN-SUFFIX,tmall.com,DIRECT",
+    "DOMAIN-SUFFIX,vmall.com,DIRECT",
+    "DOMAIN-SUFFIX,weibo.com,DIRECT",
+    "DOMAIN-SUFFIX,youku.com,DIRECT",
+    "DOMAIN-SUFFIX,zhihu.com,DIRECT",
+    "DOMAIN-SUFFIX,zhimg.com,DIRECT",
+    "DOMAIN-SUFFIX,12306.cn,DIRECT",
+    "DOMAIN-SUFFIX,amap.com,DIRECT",
+    "DOMAIN-SUFFIX,csdn.net,DIRECT",
+    "DOMAIN-SUFFIX,kdocs.cn,DIRECT",
+    "DOMAIN-SUFFIX,mgtv.com,DIRECT",
+    "DOMAIN-SUFFIX,miui.com,DIRECT",
+    "DOMAIN-SUFFIX,oppo.com,DIRECT",
+    "DOMAIN-SUFFIX,qlogo.cn,DIRECT",
+    "DOMAIN-SUFFIX,sohu.com,DIRECT",
+    "DOMAIN-SUFFIX,vivo.com,DIRECT",
+    "DOMAIN-SUFFIX,126.com,DIRECT",
+    "DOMAIN-SUFFIX,163.com,DIRECT",
+    "DOMAIN-SUFFIX,qpic.cn,DIRECT",
+    "DOMAIN-SUFFIX,360.cn,DIRECT",
+    "DOMAIN-SUFFIX,edu.cn,DIRECT",
+    "DOMAIN-SUFFIX,ele.me,DIRECT",
+    "DOMAIN-SUFFIX,gov.cn,DIRECT",
+    "DOMAIN-SUFFIX,jd.com,DIRECT",
+    "DOMAIN-SUFFIX,mi.com,DIRECT",
+    "DOMAIN-SUFFIX,msn.cn,DIRECT",
+    "DOMAIN-SUFFIX,qq.com,DIRECT",
+    "DOMAIN-SUFFIX,wps.cn,DIRECT",
+    "DOMAIN-SUFFIX,internal,DIRECT",
+    "DOMAIN-SUFFIX,local,DIRECT",
+    "DOMAIN-SUFFIX,lan,DIRECT",
+    "DOMAIN-SUFFIX,cn,DIRECT",
+    "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
+    "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve",
+    "IP-CIDR,100.64.0.0/10,DIRECT,no-resolve",
+    "IP-CIDR,172.16.0.0/12,DIRECT,no-resolve",
+    "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
+    "IP-CIDR,169.254.0.0/16,DIRECT,no-resolve",
+    "IP-CIDR6,::1/128,DIRECT,no-resolve",
+    "IP-CIDR6,fc00::/7,DIRECT,no-resolve",
+    "IP-CIDR6,fe80::/10,DIRECT,no-resolve",
+    "IP-CIDR,198.18.0.0/15,REJECT,no-resolve",
+    "MATCH,JP-STABLE"
+  ]
+}

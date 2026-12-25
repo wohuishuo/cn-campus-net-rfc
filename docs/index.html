@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CN-Campus-Net RFC Series — 中国校园网与跨境代理工程手册</title>
+  <meta name="description" content="以 RFC Editor 风格长期记录中国校园网、Clash/Mihomo、Hysteria2、TUIC、gRPC 连接中毒、DNS 与路由优化的实测工程手册。">
+  <link rel="preconnect" href="https://static.ietf.org" crossorigin>
+  <link rel="stylesheet" href="https://static.ietf.org/fonts/inter/import.css">
+  <link rel="stylesheet" href="rfc.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="container">
+      <nav class="nav" aria-label="Primary">
+        <a class="brand" href="./">
+          <span class="brand-mark">RFC</span>
+          <span>CN-Campus-Net Series</span>
+        </a>
+        <div class="nav-links">
+          <a href="#series">全部 RFC</a>
+          <a href="https://github.com/wohuishuo/cn-campus-net-rfc/tree/main/configs" target="_blank" rel="noopener noreferrer">配置模板</a>
+          <a href="https://github.com/wohuishuo/cn-campus-net-rfc/tree/main/data" target="_blank" rel="noopener noreferrer">脱敏数据</a>
+          <a href="https://github.com/wohuishuo/personal-proxy-setup" target="_blank" rel="noopener noreferrer">一键部署 VPN</a>
+          <a href="https://github.com/wohuishuo/cn-campus-net-rfc" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <button id="themeBtn" class="theme-btn" type="button" aria-label="切换深浅色">◐</button>
+        </div>
+      </nav>
+      <div class="hero">
+        <h1>中国校园网与跨境代理排障<br>工程 RFC 索引站</h1>
+        <p>
+          参考 <a href="https://www.rfc-editor.org/" target="_blank" rel="noopener noreferrer">RFC Editor</a> 体例持续维护的真实排障档案：限速、丢包、gRPC 连接中毒、Hysteria2 Brutal、<code>TUIC bbr_meta_v1</code>、DNS 劫持与凌晨断流。全部结论附脱敏原始 JSON 与顶会文献。
+        </p>
+        <form class="search-row" onsubmit="event.preventDefault();">
+          <input id="q" class="search-input" type="search" placeholder="搜索编号、症状或协议（如 Brutal、bbr_meta_v1、gRPC、url-test、DNS、凌晨）" aria-label="搜索 RFC">
+          <button class="search-btn" type="button" aria-label="搜索" onclick="document.getElementById('q').focus()">
+            <svg width="19" height="19" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+              <path d="M5 1a4 4 0 1 0 2.248 7.31l2.472 2.47a.75.75 0 1 0 1.06-1.06L8.31 7.248A4 4 0 0 0 5 1M2.5 5a2.5 2.5 0 1 1 5 0a2.5 2.5 0 0 1-5 0"/>
+            </svg>
+          </button>
+        </form>
+        <div class="hero-stats">
+          <span><strong>15</strong> 篇 RFC 文档</span>
+          <span><strong>28</strong> 份脱敏原始 JSON（2026-09 ~ 2026-12）</span>
+          <span><strong>11</strong> 条负结果辟谣</span>
+          <span>RFC 5737 / 3849 / 2606 脱敏</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <div class="quick-grid">
+        <a class="qcard" href="reader.html?doc=rfc/rfc-0005-hysteria2-brutal.md">
+          <div class="qcard-label">RFC 0005 · 已上线 V6</div>
+          <div class="qcard-val">3.77 → 34–59M</div>
+          <div class="qcard-desc">Hysteria2 Brutal 提速，上传 88–101 Mbps</div>
+        </a>
+        <a class="qcard" href="reader.html?doc=rfc/rfc-0014-v7-mtu-tuic-bbrv1.md">
+          <div class="qcard-label">RFC 0014 · 已上线 V7</div>
+          <div class="qcard-val">TUIC 上行 3.35×</div>
+          <div class="qcard-desc">客户端 bbr_meta_v1 上行 11.5→38.7M（下行待服务端核验）</div>
+        </a>
+        <a class="qcard" href="reader.html?doc=rfc/rfc-0004-grpc-poisoning-fix.md">
+          <div class="qcard-label">RFC 0004 · -race 通过</div>
+          <div class="qcard-val">OVH 0/5 → 5/5</div>
+          <div class="qcard-desc">修复 gun.go 单连接中毒与 5s 截断</div>
+        </a>
+        <a class="qcard" href="reader.html?doc=rfc/rfc-0015-academic-research-dpi-qos.md">
+          <div class="qcard-label">RFC 0015 · 学术综述</div>
+          <div class="qcard-val">~50 篇顶会论文</div>
+          <div class="qcard-desc">清华/中科院/复旦 + USENIX/NDSS/IMC</div>
+        </a>
+      </div>
+
+      <div id="series" class="toolbar">
+        <div class="toolbar-left">
+          <h2 class="section-title">RFC 文档目录</h2>
+          <div class="chips" role="tablist" aria-label="分类筛选">
+            <button class="chip active" data-cat="ALL">全部</button>
+            <button class="chip" data-cat="LIVE">已上线修复</button>
+            <button class="chip" data-cat="EXP">实验 / 补丁</button>
+            <button class="chip" data-cat="BCP">实践指南</button>
+            <button class="chip" data-cat="INFO">调研 / 负结果</button>
+          </div>
+        </div>
+        <span id="cnt" class="count-label"></span>
+      </div>
+
+      <div id="list" class="rfc-list"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <strong>CN-Campus-Net RFC Series</strong> ·
+        配套一键部署：<a href="https://github.com/wohuishuo/personal-proxy-setup">wohuishuo/personal-proxy-setup</a> ·
+        遇难题欢迎 <a href="https://github.com/wohuishuo/cn-campus-net-rfc/issues">提 Issue</a>
+      </div>
+      <div>
+        风格参考 <a href="https://www.rfc-editor.org/" target="_blank" rel="noopener noreferrer">rfc-editor.org</a> · MIT License
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const saved = localStorage.getItem('rfc-theme');
+    root.setAttribute('data-theme', saved || 'dark');
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('rfc-theme', next);
+    });
+
+    let allItems = [];
+    let activeCat = 'ALL';
+    const listEl = document.getElementById('list');
+    const cntEl = document.getElementById('cnt');
+    const qEl = document.getElementById('q');
+
+    function matchCat(x) {
+      if (activeCat === 'ALL') return true;
+      if (activeCat === 'LIVE') return x.kind === 'live';
+      if (activeCat === 'EXP') return x.kind === 'exp' || /experimental|patch|shadow/i.test(`${x.category || ''} ${x.badge || ''}`);
+      if (activeCat === 'BCP') return (x.category || '').includes('Best Current Practice');
+      if (activeCat === 'INFO') return x.kind === 'info';
+      return true;
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function encodePathSegments(p) {
+      return String(p ?? '').split('/').map(encodeURIComponent).join('/');
+    }
+
+    function searchText(x) {
+      return [x.id, x.title, x.full_title, x.summary, x.category, x.badge, ...(x.tags || [])]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+    }
+
+    function render() {
+      const f = qEl.value.trim().toLowerCase();
+      const filtered = allItems.filter(x => matchCat(x) && (!f || searchText(x).includes(f)));
+      cntEl.textContent = `显示 ${filtered.length} / ${allItems.length} 篇`;
+      listEl.innerHTML = filtered.map(x => {
+        const isExp = x.kind === 'exp' || /experimental|patch|shadow/i.test(x.badge || '');
+        const rowCls = isExp ? 'rfc-row is-exp' : (x.kind === 'live' ? 'rfc-row is-live' : (x.kind === 'bcp' ? 'rfc-row is-bcp' : 'rfc-row'));
+        const bCls = isExp ? 'badge badge-exp' : (x.kind === 'live' ? 'badge badge-live' : 'badge');
+        const readerUrl = esc(`reader.html?doc=${encodeURIComponent(x.path)}`);
+        const ghUrl = esc(`https://github.com/wohuishuo/cn-campus-net-rfc/blob/main/${encodePathSegments(x.path)}`);
+        const tagsHtml = (x.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+        return `
+          <article class="${rowCls}">
+            <div class="rfc-num"><a href="${readerUrl}">${esc(x.id)}</a><span class="rfc-date">${esc(x.date)}</span></div>
+            <div class="rfc-body">
+              <div class="rfc-title-line">
+                <h3 class="rfc-title"><a href="${readerUrl}">${esc(x.title)}</a></h3>
+                <div class="rfc-tags">${tagsHtml}</div>
+              </div>
+              <p class="rfc-sum">${esc(x.summary)}</p>
+            </div>
+            <div class="rfc-side">
+              <span class="${bCls}">${esc(x.badge)}</span>
+              <a class="raw-link" href="${ghUrl}" target="_blank" rel="noopener noreferrer">源码 ↗</a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCat = btn.dataset.cat;
+        render();
+      });
+    });
+    qEl.addEventListener('input', render);
+
+    fetch('rfc-index.json').then(r => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    }).then(items => {
+      allItems = items;
+      render();
+    }).catch(() => {
+      cntEl.textContent = '索引加载失败';
+      listEl.textContent = '未能加载 rfc-index.json，请刷新或前往 GitHub 仓库查看。';
+    });
+  </script>
+</body>
+</html>

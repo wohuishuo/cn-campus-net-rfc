@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://static.ietf.org; font-src 'self' https://static.ietf.org; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' data: https:; object-src 'none'; base-uri 'self';">
+  <title>RFC Reader — CN-Campus-Net Series</title>
+  <link rel="preconnect" href="https://static.ietf.org" crossorigin>
+  <link rel="stylesheet" href="https://static.ietf.org/fonts/inter/import.css">
+  <link rel="stylesheet" href="rfc.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="container">
+      <nav class="nav" aria-label="Primary">
+        <a class="brand" href="./">
+          <span class="brand-mark">RFC</span>
+          <span>CN-Campus-Net Series</span>
+        </a>
+        <div class="nav-links">
+          <a href="./">← 返回目录</a>
+          <a id="ghRaw" href="https://github.com/wohuishuo/cn-campus-net-rfc" target="_blank" rel="noopener noreferrer">在 GitHub 查看</a>
+          <a href="https://github.com/wohuishuo/personal-proxy-setup" target="_blank" rel="noopener noreferrer">一键部署 VPN</a>
+          <button id="themeBtn" class="theme-btn" type="button" aria-label="切换深浅色">◐</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="reader-shell">
+    <article id="content" class="reader-card">正在加载 RFC 文档…</article>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js" integrity="sha384-H+hy9ULve6xfxRkWIh/YOtvDdpXgV2fmAGQkIDTxIgZwNoaoBal14Di2YTMR6MzR" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js" integrity="sha384-eEu5CTj3qGvu9PdJuS+YlkNi7d2XxQROAFYOr59zgObtlcux1ae1Il3u7jvdCSWu" crossorigin="anonymous"></script>
+  <script>
+    const root = document.documentElement;
+    const saved = localStorage.getItem('rfc-theme');
+    root.setAttribute('data-theme', saved || 'dark');
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('rfc-theme', next);
+    });
+
+    function looksLikeHtmlPortal(contentType, body) {
+      const ct = (contentType || '').toLowerCase();
+      if (ct.includes('text/html') || ct.includes('application/xhtml+xml')) return true;
+      const head = body.trimStart().slice(0, 200).toLowerCase();
+      return head.startsWith('<!doctype html') || head.startsWith('<html');
+    }
+
+    function slugifyHeading(text) {
+      const base = String(text || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^\w\u4e00-\u9fff\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+      return base || 'section';
+    }
+
+    function renderPlainFallback(el, md, reason) {
+      el.textContent = '';
+      if (reason) {
+        const note = document.createElement('p');
+        note.style.opacity = '0.8';
+        note.style.marginBottom = '1rem';
+        note.textContent = reason;
+        el.appendChild(note);
+      }
+      const pre = document.createElement('pre');
+      pre.style.whiteSpace = 'pre-wrap';
+      pre.style.wordBreak = 'break-word';
+      pre.textContent = md;
+      el.appendChild(pre);
+    }
+
+    function rewriteLinks(el, currentDoc) {
+      const baseUrl = `https://example.invalid/${currentDoc}`;
+      const internalRe = /^(?:\.\/|rfc\/)?(rfc-\d{4}-[a-z0-9-]+\.md)(#.*)?$/;
+      el.querySelectorAll('a[href]').forEach(a => {
+        const h = (a.getAttribute('href') || '').trim();
+        if (!h) return;
+        // Strip unsafe pseudo-protocols defensively even after DOMPurify
+        if (/^(?:javascript|vbscript|data):/i.test(h)) {
+          a.removeAttribute('href');
+          return;
+        }
+        if (h.startsWith('#')) return;
+        const m = internalRe.exec(h);
+        if (m) {
+          const frag = m[2] || '';
+          a.setAttribute('href', `reader.html?doc=${encodeURIComponent('rfc/' + m[1])}${frag}`);
+          a.removeAttribute('target');
+          return;
+        }
+        if (/^https?:\/\//i.test(h)) {
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
+          return;
+        }
+        // Normalize relative paths (including ../ and ../../) safely
+        try {
+          const resolved = new URL(h, baseUrl);
+          if (resolved.origin === 'https://example.invalid') {
+            const relPath = resolved.pathname.replace(/^\/+/, '');
+            const rfcMatch = /^rfc\/(rfc-\d{4}-[a-z0-9-]+\.md)$/.exec(relPath);
+            if (rfcMatch) {
+              a.setAttribute('href', `reader.html?doc=${encodeURIComponent(relPath)}${resolved.hash}`);
+              a.removeAttribute('target');
+            } else {
+              const encoded = relPath.split('/').map(encodeURIComponent).join('/');
+              a.setAttribute('href', `https://github.com/wohuishuo/cn-campus-net-rfc/blob/main/${encoded}${resolved.hash}`);
+              a.setAttribute('target', '_blank');
+              a.setAttribute('rel', 'noopener noreferrer');
+            }
+          }
+        } catch {
+          a.removeAttribute('href');
+        }
+      });
+    }
+
+    function applyHeadingIdsAndScroll(el) {
+      const used = new Map();
+      el.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(h => {
+        if (!h.id) {
+          const base = slugifyHeading(h.textContent);
+          const count = used.get(base) || 0;
+          used.set(base, count + 1);
+          h.id = count === 0 ? base : `${base}-${count}`;
+        }
+      });
+      if (location.hash.length > 1) {
+        try {
+          const targetId = decodeURIComponent(location.hash.slice(1));
+          const target = document.getElementById(targetId);
+          if (target) target.scrollIntoView({ behavior: 'auto', block: 'start' });
+        } catch {}
+      }
+    }
+
+    const params = new URLSearchParams(location.search);
+    const doc = params.get('doc') || 'rfc/rfc-0001-overview-and-method.md';
+    if (!/^rfc\/rfc-\d{4}-[a-z0-9-]+\.md$/.test(doc)) {
+      document.getElementById('content').textContent = 'Invalid RFC path.';
+    } else {
+      const gh = `https://github.com/wohuishuo/cn-campus-net-rfc/blob/main/${doc}`;
+      document.getElementById('ghRaw').href = gh;
+      // Local mirrored ./rfc/... first (single-source-synced by build_rfc_index.py), raw GitHub fallback
+      const tryUrls = [`./${doc}`, `https://raw.githubusercontent.com/wohuishuo/cn-campus-net-rfc/main/${doc}`];
+      (async () => {
+        const el = document.getElementById('content');
+        let md = null;
+        let portalBlocked = false;
+
+        for (const u of tryUrls) {
+          try {
+            const r = await fetch(u);
+            if (!r.ok) continue;
+            const ct = r.headers.get('content-type') || '';
+            const body = await r.text();
+            if (looksLikeHtmlPortal(ct, body)) {
+              portalBlocked = true;
+              continue;
+            }
+            md = body;
+            break;
+          } catch {}
+        }
+
+        if (md === null) {
+          el.textContent = portalBlocked
+            ? '检测到网络返回了 HTML 门户/认证页而非 Markdown 正文，请完成网络认证或前往 GitHub 查看：'
+            : '未能加载文档，请前往 GitHub 查看：';
+          const a = document.createElement('a');
+          a.href = gh;
+          a.textContent = gh;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          el.appendChild(a);
+          return;
+        }
+
+        // Separate rendering from fetching so offline/blocked CDN still displays full Markdown text
+        const canRenderSafeHtml = (
+          (typeof marked === 'object' || typeof marked === 'function') && marked !== null && typeof marked.parse === 'function' &&
+          (typeof DOMPurify === 'object' || typeof DOMPurify === 'function') && DOMPurify !== null && typeof DOMPurify.sanitize === 'function'
+        );
+        if (!canRenderSafeHtml) {
+          renderPlainFallback(el, md, '注意：Markdown 渲染库离线或被当前网络拦截，已安全降级为纯文本展示。');
+          return;
+        }
+
+        try {
+          const parsed = marked.parse(md);
+          const cleanHtml = DOMPurify.sanitize(parsed, {
+            USE_PROFILES: { html: true },
+            FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form', 'style'],
+            FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'onfocus', 'onblur'],
+          });
+          el.innerHTML = cleanHtml;
+          rewriteLinks(el, doc);
+          applyHeadingIdsAndScroll(el);
+          const h1 = el.querySelector('h1');
+          if (h1) document.title = `${h1.textContent} — CN-Campus-Net RFC`;
+        } catch {
+          renderPlainFallback(el, md, '注意：Markdown 渲染异常，已安全降级为纯文本展示。');
+        }
+      })();
+    }
+  </script>
+</body>
+</html>

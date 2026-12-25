@@ -1,0 +1,381 @@
+{
+  "run_id": "v5_brutal_sweep_b824dfd7",
+  "utc": "2026-12-25T09:54:14.973615+00:00",
+  "vps_pre": {
+    "mem_mib": 493.42,
+    "load_1m": 0.002
+  },
+  "vps_post": {
+    "mem_mib": 471.74,
+    "load_1m": 0.161,
+    "health": "healthy"
+  },
+  "summary": {
+    "HY2_BBR_base": {
+      "override": {},
+      "dl_4m_ok": "2/2",
+      "dl_4m_p50_mbps": 4.39,
+      "ul_2m_ok": "2/2",
+      "ul_2m_p50_mbps": 6.99,
+      "par_4x1m_p50_mbps": 3.17,
+      "idle_tls_p50_ms": 1052.6,
+      "bloat_p50_ms": -102.85
+    },
+    "HY2_Brutal_20_15": {
+      "override": {
+        "down": "20 Mbps",
+        "up": "15 Mbps"
+      },
+      "dl_4m_ok": "2/2",
+      "dl_4m_p50_mbps": 10.81,
+      "ul_2m_ok": "2/2",
+      "ul_2m_p50_mbps": 8.89,
+      "par_4x1m_p50_mbps": 7.86,
+      "idle_tls_p50_ms": 2503.45,
+      "bloat_p50_ms": -1.6
+    },
+    "HY2_Brutal_35_20": {
+      "override": {
+        "down": "35 Mbps",
+        "up": "20 Mbps"
+      },
+      "dl_4m_ok": "2/2",
+      "dl_4m_p50_mbps": 13.82,
+      "ul_2m_ok": "2/2",
+      "ul_2m_p50_mbps": 15.05,
+      "par_4x1m_p50_mbps": 11.84,
+      "idle_tls_p50_ms": 2161.39,
+      "bloat_p50_ms": -991.85
+    },
+    "HY2_Brutal_50_25": {
+      "override": {
+        "down": "50 Mbps",
+        "up": "25 Mbps"
+      },
+      "dl_4m_ok": "2/2",
+      "dl_4m_p50_mbps": 15.65,
+      "ul_2m_ok": "2/2",
+      "ul_2m_p50_mbps": 14.21,
+      "par_4x1m_p50_mbps": 15.23,
+      "idle_tls_p50_ms": 850.88,
+      "bloat_p50_ms": 1.2
+    },
+    "HY2_Brutal_75_30": {
+      "override": {
+        "down": "75 Mbps",
+        "up": "30 Mbps"
+      },
+      "dl_4m_ok": "2/2",
+      "dl_4m_p50_mbps": 18.75,
+      "ul_2m_ok": "2/2",
+      "ul_2m_p50_mbps": 20.25,
+      "par_4x1m_p50_mbps": 13.41,
+      "idle_tls_p50_ms": 2125.32,
+      "bloat_p50_ms": 0.55
+    },
+    "TUIC_base": {
+      "override": {},
+      "dl_4m_ok": "2/2",
+      "dl_4m_p50_mbps": 8.77,
+      "ul_2m_ok": "2/2",
+      "ul_2m_p50_mbps": 7.35,
+      "par_4x1m_p50_mbps": 15.69,
+      "idle_tls_p50_ms": 3018.86,
+      "bloat_p50_ms": 26.95
+    },
+    "TUIC_0rtt": {
+      "override": {
+        "reduce-rtt": true
+      },
+      "dl_4m_ok": "2/2",
+      "dl_4m_p50_mbps": 2.67,
+      "ul_2m_ok": "2/2",
+      "ul_2m_p50_mbps": 8.06,
+      "par_4x1m_p50_mbps": 1.13,
+      "idle_tls_p50_ms": 776.24,
+      "bloat_p50_ms": 458.0
+    }
+  },
+  "rows": [
+    {
+      "arm": "HY2_Brutal_35_20",
+      "idle_tls_ms": 1327.19,
+      "idle_ttfb_ms": 1796.98,
+      "loaded_ttfb_ms": 266.88,
+      "bufferbloat_delta_ms": -1530.1,
+      "dl_4m_ok": true,
+      "dl_4m_mbps": 14.536,
+      "dl_4m_ms": 2308.44,
+      "dl_4m_bytes": 4194304,
+      "ul_2m_ok": true,
+      "ul_2m_mbps": 15.012,
+      "ul_2m_ms": 1117.6,
+      "par_4x1m_ok": "4/4",
+      "par_4x1m_mbps": 12.47,
+      "round": 1,
+      "override": {
+        "down": "35 Mbps",
+        "up": "20 Mbps"
+      }
+    },
+    {
+      "arm": "TUIC_base",
+      "idle_tls_ms": 5427.03,
+      "idle_ttfb_ms": 282.68,
+      "loaded_ttfb_ms": 322.75,
+      "bufferbloat_delta_ms": 40.1,
+      "dl_4m_ok": true,
+      "dl_4m_mbps": 6.68,
+      "dl_4m_ms": 5023.34,
+      "dl_4m_bytes": 4194304,
+      "ul_2m_ok": true,
+      "ul_2m_mbps": 6.907,
+      "ul_2m_ms": 2429.18,
+      "par_4x1m_ok": "4/4",
+      "par_4x1m_mbps": 12.68,
+      "round": 1,
+      "override": {}
+    },
+    {
+      "arm": "HY2_Brutal_50_25",
+      "idle_tls_ms": 850.88,
+      "idle_ttfb_ms": 264.98,
+      "loaded_ttfb_ms": 266.22,
+      "bufferbloat_delta_ms": 1.2,
+      "dl_4m_ok": true,
+      "dl_4m_mbps": 18.869,
+      "dl_4m_ms": 1778.27,
+      "dl_4m_bytes": 4194304,
+      "ul_2m_ok": true,
+      "ul_2m_mbps": 17.314,
+      "ul_2m_ms": 969.02,
+      "par_4x1m_ok": "4/4",
+      "par_4x1m_mbps": 15.36,
+      "round": 1,
+      "override": {
+        "down": "50 Mbps",
+        "up": "25 Mbps"
+      }
+    },
+    {
+      "arm": "TUIC_0rtt",
+      "idle_tls_ms": 652.4,
+      "idle_ttfb_ms": 291.34,
+      "loaded_ttfb_ms": 1201.75,
+      "bufferbloat_delta_ms": 910.4,
+      "dl_4m_ok": true,
+      "dl_4m_mbps": 3.406,
+      "dl_4m_ms": 9851.26,
+      "dl_4m_bytes": 4194304,
+      "ul_2m_ok": true,
+      "ul_2m_mbps": 7.481,
+      "ul_2m_ms": 2242.56,
+      "par_4x1m_ok": "4/4",
+      "par_4x1m_mbps": 2.26,
+      "round": 1,
+      "override": {
+        "reduce-rtt": true
+      }
+    },
+    {
+      "arm": "HY2_Brutal_75_30",
+      "idle_tls_ms": 1733.75,
+      "idle_ttfb_ms": 265.9,
+      "loaded_ttfb_ms": 264.96,
+      "bufferbloat_delta_ms": -0.9,
+      "dl_4m_ok": true,
+      "dl_4m_mbps": 19.541,
+      "dl_4m_ms": 1717.17,
+      "dl_4m_bytes": 4194304,
+      "ul_2m_ok": true,
+      "ul_2m_mbps": 20.176,
+      "ul_2m_ms": 831.55,
+      "par_4x1m_ok": "4/4",
+      "par_4x1m_mbps": 10.98,
+      "round": 1,
+      "override": {
+        "down": "75 Mbps",
+        "up": "30 Mbps"
+      }
+    },
+    {
+      "arm": "HY2_Brutal_20_15",
+      "idle_tls_ms": 3400.95,
+      "idle_ttfb_ms": 277.11,
+      "loaded_ttfb_ms": 275.28,
+      "bufferbloat_delta_ms": -1.8,
+      "dl_4m_ok": true,
+      "dl_4m_mbps": 10.177,
+      "dl_4m_ms": 3297.11,
+      "dl_4m_bytes": 4194304,
+      "ul_2m_ok": true,
+      "ul_2m_mbps": 11.878,
+      "ul_2m_ms": 1412.5,
+      "par_4x1m_ok": "4/4",
+      "par_4x1m_mbps": 11.0,
+      "round": 1,
+      "override": {
+        "down": "20 Mbps",
+        "up": "15 Mbps"
+      }
+    },
+    {
+      "arm": "HY2_BBR_base",
+      "idle_tls_ms": 1160.71,
+      "idle_ttfb_ms": 217.99,
+      "loaded_ttfb_ms": 568.36,
+      "bufferbloat_delta_ms": 350.4,
+      "dl_4m_ok": true,
+      "dl_4m_mbps": 7.234,
+      "dl_4m_ms": 4638.71,
+      "dl_4m_bytes": 4194304,
+      "ul_2m_ok": true,
+      "ul_2m_mbps": 6.821,
+      "ul_2m_ms": 2459.56,
+      "par_4x1m_ok": "4/4",
+      "par_4x1m_mbps": 6.34,
+      "round": 1,
+      "override": {}
+    },
+    {
+      "arm": "HY2_BBR_base",
+      "idle_tls_ms": 944.49,
+      "idle_ttfb_ms": 891.54,
+      "loaded_ttfb_ms": 335.4,
+      "bufferbloat_delta_ms": -556.1,
+      "dl_4m_ok": true,
+      "dl_4m_mbps": 1.555,
+      "dl_4m_ms": 21573.02,
+      "dl_4m_bytes": 4194304,
+      "ul_2m_ok": true,
+      "ul_2m_mbps": 7.152,
+      "ul_2m_ms": 2345.71,
+      "par_4x1m_ok": "0/4",
+      "par_4x1m_mbps": 0.0,
+      "round": 2,
+      "override": {}
+    },
+    {
+      "arm": "HY2_Brutal_75_30",
+      "idle_tls_ms": 2516.88,
+      "idle_ttfb_ms": 258.47,
+      "loaded_ttfb_ms": 260.45,
+      "bufferbloat_delta_ms": 2.0,
+      "dl_4m_ok": true,
+      "dl_4m_mbps": 17.949,
+      "dl_4m_ms": 1869.39,
+      "dl_4m_bytes": 4194304,
+      "ul_2m_ok": true,
+      "ul_2m_mbps": 20.327,
+      "ul_2m_ms": 825.38,
+      "par_4x1m_ok": "4/4",
+      "par_4x1m_mbps": 15.84,
+      "round": 2,
+      "override": {
+        "down": "75 Mbps",
+        "up": "30 Mbps"
+      }
+    },
+    {
+      "arm": "TUIC_0rtt",
+      "idle_tls_ms": 900.07,
+      "idle_ttfb_ms": 260.37,
+      "loaded_ttfb_ms": 265.98,
+      "bufferbloat_delta_ms": 5.6,
+      "dl_4m_ok": true,
+      "dl_4m_mbps": 1.944,
+      "dl_4m_ms": 17259.97,
+      "dl_4m_bytes": 4194304,
+      "ul_2m_ok": true,
+      "ul_2m_mbps": 8.631,
+      "ul_2m_ms": 1943.73,
+      "par_4x1m_ok": "0/4",
+      "par_4x1m_mbps": 0.0,
+      "round": 2,
+      "override": {
+        "reduce-rtt": true
+      }
+    },
+    {
+      "arm": "TUIC_base",
+      "idle_tls_ms": 610.7,
+      "idle_ttfb_ms": 273.03,
+      "loaded_ttfb_ms": 286.8,
+      "bufferbloat_delta_ms": 13.8,
+      "dl_4m_ok": true,
+      "dl_4m_mbps": 10.868,
+      "dl_4m_ms": 3087.46,
+      "dl_4m_bytes": 4194304,
+      "ul_2m_ok": true,
+      "ul_2m_mbps": 7.801,
+      "ul_2m_ms": 2150.69,
+      "par_4x1m_ok": "4/4",
+      "par_4x1m_mbps": 18.69,
+      "round": 2,
+      "override": {}
+    },
+    {
+      "arm": "HY2_Brutal_35_20",
+      "idle_tls_ms": 2995.58,
+      "idle_ttfb_ms": 715.32,
+      "loaded_ttfb_ms": 261.72,
+      "bufferbloat_delta_ms": -453.6,
+      "dl_4m_ok": true,
+      "dl_4m_mbps": 13.114,
+      "dl_4m_ms": 2558.74,
+      "dl_4m_bytes": 4194304,
+      "ul_2m_ok": true,
+      "ul_2m_mbps": 15.091,
+      "ul_2m_ms": 1111.72,
+      "par_4x1m_ok": "4/4",
+      "par_4x1m_mbps": 11.21,
+      "round": 2,
+      "override": {
+        "down": "35 Mbps",
+        "up": "20 Mbps"
+      }
+    },
+    {
+      "arm": "HY2_Brutal_20_15",
+      "idle_tls_ms": 1605.95,
+      "idle_ttfb_ms": 272.86,
+      "loaded_ttfb_ms": 271.49,
+      "bufferbloat_delta_ms": -1.4,
+      "dl_4m_ok": true,
+      "dl_4m_mbps": 11.45,
+      "dl_4m_ms": 2930.5,
+      "dl_4m_bytes": 4194304,
+      "ul_2m_ok": true,
+      "ul_2m_mbps": 5.905,
+      "ul_2m_ms": 2841.12,
+      "par_4x1m_ok": "4/4",
+      "par_4x1m_mbps": 4.71,
+      "round": 2,
+      "override": {
+        "down": "20 Mbps",
+        "up": "15 Mbps"
+      }
+    },
+    {
+      "arm": "HY2_Brutal_50_25",
+      "idle_tls_ms": null,
+      "idle_ttfb_ms": null,
+      "loaded_ttfb_ms": 928.65,
+      "bufferbloat_delta_ms": null,
+      "dl_4m_ok": true,
+      "dl_4m_mbps": 12.422,
+      "dl_4m_ms": 2701.16,
+      "dl_4m_bytes": 4194304,
+      "ul_2m_ok": true,
+      "ul_2m_mbps": 11.102,
+      "ul_2m_ms": 1511.21,
+      "par_4x1m_ok": "4/4",
+      "par_4x1m_mbps": 15.1,
+      "round": 2,
+      "override": {
+        "down": "50 Mbps",
+        "up": "25 Mbps"
+      }
+    }
+  ]
+}

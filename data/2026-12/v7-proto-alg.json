@@ -1,0 +1,252 @@
+{
+  "run_id": "v7_proto_alg_1df25c9f",
+  "utc": "2026-12-25T12:27:58.091670+00:00",
+  "hy2_udp_mtu": {
+    "HY2_mtu_default": {
+      "dl_p50": 24.59,
+      "ul_p50": 66.26,
+      "rows": [
+        {
+          "round": 1,
+          "arm": "HY2_mtu_default",
+          "dl_ok": true,
+          "dl_mbps": 24.347,
+          "ul_ok": true,
+          "ul_mbps": 58.506
+        },
+        {
+          "round": 2,
+          "arm": "HY2_mtu_default",
+          "dl_ok": true,
+          "dl_mbps": 24.828,
+          "ul_ok": true,
+          "ul_mbps": 74.019
+        }
+      ]
+    },
+    "HY2_mtu_1280": {
+      "dl_p50": 37.31,
+      "ul_p50": 61.74,
+      "rows": [
+        {
+          "round": 1,
+          "arm": "HY2_mtu_1280",
+          "dl_ok": true,
+          "dl_mbps": 36.517,
+          "ul_ok": true,
+          "ul_mbps": 74.648
+        },
+        {
+          "round": 2,
+          "arm": "HY2_mtu_1280",
+          "dl_ok": true,
+          "dl_mbps": 38.102,
+          "ul_ok": true,
+          "ul_mbps": 48.828
+        }
+      ]
+    },
+    "HY2_mtu_1350": {
+      "dl_p50": 23.66,
+      "ul_p50": 75.37,
+      "rows": [
+        {
+          "round": 1,
+          "arm": "HY2_mtu_1350",
+          "dl_ok": true,
+          "dl_mbps": 23.263,
+          "ul_ok": true,
+          "ul_mbps": 72.826
+        },
+        {
+          "round": 2,
+          "arm": "HY2_mtu_1350",
+          "dl_ok": true,
+          "dl_mbps": 24.057,
+          "ul_ok": true,
+          "ul_mbps": 77.914
+        }
+      ]
+    }
+  },
+  "tuic_cc": {
+    "TUIC_bbr": {
+      "dl_p50": 7.38,
+      "ul_p50": 9.56,
+      "rows": [
+        {
+          "round": 1,
+          "arm": "TUIC_bbr",
+          "dl_ok": true,
+          "dl_mbps": 7.383,
+          "ul_ok": true,
+          "ul_mbps": 12.279
+        },
+        {
+          "round": 2,
+          "arm": "TUIC_bbr",
+          "dl_ok": false,
+          "dl_mbps": null,
+          "ul_ok": true,
+          "ul_mbps": 6.846
+        }
+      ]
+    },
+    "TUIC_bbr_meta_v1": {
+      "dl_p50": 6.53,
+      "ul_p50": 38.59,
+      "rows": [
+        {
+          "round": 1,
+          "arm": "TUIC_bbr_meta_v1",
+          "dl_ok": true,
+          "dl_mbps": 6.771,
+          "ul_ok": true,
+          "ul_mbps": 40.969
+        },
+        {
+          "round": 2,
+          "arm": "TUIC_bbr_meta_v1",
+          "dl_ok": true,
+          "dl_mbps": 6.289,
+          "ul_ok": true,
+          "ul_mbps": 36.211
+        }
+      ]
+    },
+    "TUIC_cubic": {
+      "dl_p50": 4.16,
+      "ul_p50": 13.52,
+      "rows": [
+        {
+          "round": 1,
+          "arm": "TUIC_cubic",
+          "dl_ok": false,
+          "dl_mbps": null,
+          "ul_ok": true,
+          "ul_mbps": 11.865
+        },
+        {
+          "round": 2,
+          "arm": "TUIC_cubic",
+          "dl_ok": true,
+          "dl_mbps": 4.157,
+          "ul_ok": true,
+          "ul_mbps": 15.174
+        }
+      ]
+    },
+    "TUIC_new_reno": {
+      "dl_p50": 7.12,
+      "ul_p50": 8.25,
+      "rows": [
+        {
+          "round": 1,
+          "arm": "TUIC_new_reno",
+          "dl_ok": true,
+          "dl_mbps": 7.122,
+          "ul_ok": true,
+          "ul_mbps": 1.8
+        },
+        {
+          "round": 2,
+          "arm": "TUIC_new_reno",
+          "dl_ok": false,
+          "dl_mbps": null,
+          "ul_ok": true,
+          "ul_mbps": 14.696
+        }
+      ]
+    }
+  },
+  "anytls_pool": {
+    "ANYTLS_default": {
+      "p2_tls_p50": 1618.67,
+      "dl_p50": 0.86,
+      "ul_p50": 3.47,
+      "rows": [
+        {
+          "round": 1,
+          "arm": "ANYTLS_default",
+          "p2_tls_ms": 2935.66,
+          "dl_ok": true,
+          "dl_mbps": 0.816,
+          "ul_ok": true,
+          "ul_mbps": 3.934
+        },
+        {
+          "round": 2,
+          "arm": "ANYTLS_default",
+          "p2_tls_ms": 301.68,
+          "dl_ok": true,
+          "dl_mbps": 0.897,
+          "ul_ok": true,
+          "ul_mbps": 3.002
+        }
+      ]
+    },
+    "ANYTLS_minIdle2": {
+      "p2_tls_p50": 1960.53,
+      "dl_p50": 0.85,
+      "ul_p50": 1.07,
+      "rows": [
+        {
+          "round": 1,
+          "arm": "ANYTLS_minIdle2",
+          "p2_tls_ms": 3321.99,
+          "dl_ok": true,
+          "dl_mbps": 0.849,
+          "ul_ok": true,
+          "ul_mbps": 1.074
+        },
+        {
+          "round": 2,
+          "arm": "ANYTLS_minIdle2",
+          "p2_tls_ms": 599.07,
+          "dl_ok": false,
+          "dl_mbps": null,
+          "ul_ok": false,
+          "ul_mbps": null
+        }
+      ]
+    }
+  },
+  "direct_tcp_fp": [
+    {
+      "fp": "chrome",
+      "cold_tls_ms": 2231.6,
+      "probe_ok": true,
+      "dl_ok": true,
+      "dl_mbps": 1.009,
+      "ul_ok": true,
+      "ul_mbps": 3.354
+    },
+    {
+      "fp": "firefox",
+      "cold_tls_ms": 2046.8,
+      "probe_ok": true,
+      "dl_ok": false,
+      "dl_mbps": null,
+      "ul_ok": true,
+      "ul_mbps": 2.73
+    },
+    {
+      "fp": "safari",
+      "cold_tls_ms": 1232.93,
+      "probe_ok": true,
+      "dl_ok": false,
+      "dl_mbps": null,
+      "ul_ok": true,
+      "ul_mbps": 2.197
+    },
+    {
+      "fp": "randomized",
+      "cold_tls_ms": 818.14,
+      "probe_ok": true,
+      "dl_ok": true,
+      "dl_mbps": 0.687,
+      "ul_ok": true,
+      "ul_mbps": 2.923
+    }
+  ]
+}

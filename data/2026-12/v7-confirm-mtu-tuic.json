@@ -1,0 +1,224 @@
+{
+  "run_id": "v7_confirm_e8079c61",
+  "utc": "2026-12-25T12:47:48.935243+00:00",
+  "hy2_summary": {
+    "HY2_mtu_def_1197": {
+      "dl8_ok": "3/3",
+      "dl8_p50": 32.45,
+      "ul8_ok": "3/3",
+      "ul8_p50": 98.77,
+      "ovh10_ok": "3/3",
+      "ovh10_p50": 18.85
+    },
+    "HY2_mtu_1250": {
+      "dl8_ok": "2/3",
+      "dl8_p50": 23.93,
+      "ul8_ok": "3/3",
+      "ul8_p50": 66.98,
+      "ovh10_ok": "3/3",
+      "ovh10_p50": 14.54
+    },
+    "HY2_mtu_1280": {
+      "dl8_ok": "3/3",
+      "dl8_p50": 23.41,
+      "ul8_ok": "3/3",
+      "ul8_p50": 87.38,
+      "ovh10_ok": "3/3",
+      "ovh10_p50": 16.37
+    },
+    "HY2_mtu_1350": {
+      "dl8_ok": "3/3",
+      "dl8_p50": 16.89,
+      "ul8_ok": "3/3",
+      "ul8_p50": 44.67,
+      "ovh10_ok": "3/3",
+      "ovh10_p50": 10.11
+    }
+  },
+  "tuic_summary": {
+    "TUIC_bbr_v2": {
+      "dl4_ok": "2/3",
+      "dl4_p50": 3.93,
+      "ul4_ok": "3/3",
+      "ul4_p50": 11.54
+    },
+    "TUIC_bbr_meta_v1": {
+      "dl4_ok": "3/3",
+      "dl4_p50": 6.96,
+      "ul4_ok": "3/3",
+      "ul4_p50": 38.71
+    }
+  },
+  "hy2_rows": [
+    {
+      "round": 1,
+      "arm": "HY2_mtu_1350",
+      "dl_ok": true,
+      "dl_mbps": 25.571,
+      "ul_ok": true,
+      "ul_mbps": 44.183,
+      "ovh_ok": true,
+      "ovh_mbps": 16.963
+    },
+    {
+      "round": 1,
+      "arm": "HY2_mtu_def_1197",
+      "dl_ok": true,
+      "dl_mbps": 32.452,
+      "ul_ok": true,
+      "ul_mbps": 102.077,
+      "ovh_ok": true,
+      "ovh_mbps": 18.854
+    },
+    {
+      "round": 1,
+      "arm": "HY2_mtu_1250",
+      "dl_ok": true,
+      "dl_mbps": 28.048,
+      "ul_ok": true,
+      "ul_mbps": 55.288,
+      "ovh_ok": true,
+      "ovh_mbps": 21.534
+    },
+    {
+      "round": 1,
+      "arm": "HY2_mtu_1280",
+      "dl_ok": true,
+      "dl_mbps": 26.933,
+      "ul_ok": true,
+      "ul_mbps": 87.377,
+      "ovh_ok": true,
+      "ovh_mbps": 16.804
+    },
+    {
+      "round": 2,
+      "arm": "HY2_mtu_def_1197",
+      "dl_ok": true,
+      "dl_mbps": 22.309,
+      "ul_ok": true,
+      "ul_mbps": 98.766,
+      "ovh_ok": true,
+      "ovh_mbps": 17.213
+    },
+    {
+      "round": 2,
+      "arm": "HY2_mtu_1280",
+      "dl_ok": true,
+      "dl_mbps": 22.875,
+      "ul_ok": true,
+      "ul_mbps": 62.82,
+      "ovh_ok": true,
+      "ovh_mbps": 13.722
+    },
+    {
+      "round": 2,
+      "arm": "HY2_mtu_1250",
+      "dl_ok": true,
+      "dl_mbps": 19.806,
+      "ul_ok": true,
+      "ul_mbps": 66.98,
+      "ovh_ok": true,
+      "ovh_mbps": 10.611
+    },
+    {
+      "round": 2,
+      "arm": "HY2_mtu_1350",
+      "dl_ok": true,
+      "dl_mbps": 12.68,
+      "ul_ok": true,
+      "ul_mbps": 76.873,
+      "ovh_ok": true,
+      "ovh_mbps": 10.104
+    },
+    {
+      "round": 3,
+      "arm": "HY2_mtu_1350",
+      "dl_ok": true,
+      "dl_mbps": 16.885,
+      "ul_ok": true,
+      "ul_mbps": 44.674,
+      "ovh_ok": true,
+      "ovh_mbps": 10.11
+    },
+    {
+      "round": 3,
+      "arm": "HY2_mtu_1250",
+      "dl_ok": false,
+      "dl_mbps": null,
+      "ul_ok": true,
+      "ul_mbps": 71.682,
+      "ovh_ok": true,
+      "ovh_mbps": 14.542
+    },
+    {
+      "round": 3,
+      "arm": "HY2_mtu_def_1197",
+      "dl_ok": true,
+      "dl_mbps": 33.538,
+      "ul_ok": true,
+      "ul_mbps": 28.468,
+      "ovh_ok": true,
+      "ovh_mbps": 19.105
+    },
+    {
+      "round": 3,
+      "arm": "HY2_mtu_1280",
+      "dl_ok": true,
+      "dl_mbps": 23.412,
+      "ul_ok": true,
+      "ul_mbps": 94.497,
+      "ovh_ok": true,
+      "ovh_mbps": 16.366
+    }
+  ],
+  "tuic_rows": [
+    {
+      "round": 1,
+      "arm": "TUIC_bbr_v2",
+      "dl_ok": true,
+      "dl_mbps": 2.546,
+      "ul_ok": true,
+      "ul_mbps": 12.802
+    },
+    {
+      "round": 1,
+      "arm": "TUIC_bbr_meta_v1",
+      "dl_ok": true,
+      "dl_mbps": 8.172,
+      "ul_ok": true,
+      "ul_mbps": 38.708
+    },
+    {
+      "round": 2,
+      "arm": "TUIC_bbr_v2",
+      "dl_ok": true,
+      "dl_mbps": 5.319,
+      "ul_ok": true,
+      "ul_mbps": 11.538
+    },
+    {
+      "round": 2,
+      "arm": "TUIC_bbr_meta_v1",
+      "dl_ok": true,
+      "dl_mbps": 4.738,
+      "ul_ok": true,
+      "ul_mbps": 28.71
+    },
+    {
+      "round": 3,
+      "arm": "TUIC_bbr_meta_v1",
+      "dl_ok": true,
+      "dl_mbps": 6.959,
+      "ul_ok": true,
+      "ul_mbps": 42.045
+    },
+    {
+      "round": 3,
+      "arm": "TUIC_bbr_v2",
+      "dl_ok": false,
+      "dl_mbps": null,
+      "ul_ok": true,
+      "ul_mbps": 8.89
+    }
+  ]
+}

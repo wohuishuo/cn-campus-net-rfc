@@ -1,0 +1,5 @@
+.secrets-blocklist.local
+.secrets-replacements.local.json
+__pycache__/
+*.pyc
+.DS_Store

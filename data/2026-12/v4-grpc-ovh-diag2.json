@@ -1,0 +1,557 @@
+{
+  "run_id": "v4_r1_diag2_b33627b7",
+  "utc": "2026-12-25T04:49:17.217411+00:00",
+  "t2_dl": [
+    "proof.ovh.net",
+    443,
+    "/files/1Mb.dat"
+  ],
+  "t2_ul": [
+    "postman-echo.com",
+    443,
+    "/post"
+  ],
+  "production_unchanged": true,
+  "mib_used": 7.0,
+  "ss_samples": {
+    "grpc_direct_t2_dl": "State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess",
+    "anytls_direct_t2_dl": "State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess",
+    "JP-GRPC-DIRECT_cf_dl": "State Recv-Q Send-Q Local Address:Port  Peer Address:Port Process\nESTAB 0      0      203.0.113.150:12443   172.18.0.2:35804\n\t bbr wscale:7,7 rto:203 rtt:2.957/4.516 ato:40 mss:1448 pmtu:1500 rcvmss:1412 advmss:1448 cwnd:138 ssthresh:136 bytes_sent:1084536 bytes_retrans:1307 bytes_acked:1083229 bytes_received:275944 segs_out:1126 segs_in:425 data_segs_out:1000 data_segs_in:272 bbr:(bw:1053090592bps,mrtt:0.022,pacing_gain:1.25,cwnd_gain:2) send 540612783bps lastsnd:6863 lastrcv:6614 lastack:6614 pacing_rate 1303199608bps delivery_rate 1053090904bps delivered:1001 app_limited busy:499ms rwnd_limited:226ms(45.3%) retrans:0/5 dsack_dups:5 rcv_rtt:1.25 rcv_space:17826 rcv_ssthresh:96405 minrtt:0.015 snd_wnd:165504",
+    "JP-ANYTLS-DIRECT_cf_dl": "State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess"
+  },
+  "records": [
+    {
+      "utc": "2026-12-25T04:48:11.617983+00:00",
+      "run_id": "v4_r1_diag2_b33627b7",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 21.89,
+      "tls_ms": null,
+      "ttfb_ms": null,
+      "complete_ms": 5023.27,
+      "bytes_transferred": 0,
+      "server_confirmed_bytes": null,
+      "first_byte_received": false,
+      "last_progress_ms": null,
+      "progress_trace": [],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "SSLEOFError",
+      "error_detail": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)",
+      "failure_stage": "target_tls",
+      "observed_chains": []
+    },
+    {
+      "utc": "2026-12-25T04:48:16.641526+00:00",
+      "run_id": "v4_r1_diag2_b33627b7",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-ANYTLS-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 18.17,
+      "tls_ms": 1248.02,
+      "ttfb_ms": 804.38,
+      "complete_ms": 11011.49,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 11011.48,
+      "progress_trace": [
+        [
+          804.42,
+          1526
+        ],
+        [
+          804.5,
+          13814
+        ],
+        [
+          1807.21,
+          112118
+        ],
+        [
+          3172.28,
+          177654
+        ],
+        [
+          4084.01,
+          325110
+        ],
+        [
+          5162.53,
+          439798
+        ],
+        [
+          6158.39,
+          570870
+        ],
+        [
+          7142.49,
+          636406
+        ],
+        [
+          8816.99,
+          800246
+        ],
+        [
+          9755.86,
+          865782
+        ],
+        [
+          11011.28,
+          996854
+        ],
+        [
+          11011.48,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 0.762,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": []
+    },
+    {
+      "utc": "2026-12-25T04:48:28.921366+00:00",
+      "run_id": "v4_r1_diag2_b33627b7",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 14.69,
+      "tls_ms": 2077.98,
+      "ttfb_ms": 986.45,
+      "complete_ms": 2407.73,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 2407.72,
+      "progress_trace": [
+        [
+          986.5,
+          1526
+        ],
+        [
+          986.53,
+          13814
+        ],
+        [
+          1805.9,
+          341494
+        ],
+        [
+          2407.72,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 3.484,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-HY2"
+        ],
+        [
+          "JP-GRPC"
+        ]
+      ]
+    },
+    {
+      "utc": "2026-12-25T04:48:33.424351+00:00",
+      "run_id": "v4_r1_diag2_b33627b7",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-TUIC",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.83,
+      "tls_ms": 1019.89,
+      "ttfb_ms": 751.97,
+      "complete_ms": 3847.55,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 3847.55,
+      "progress_trace": [
+        [
+          752.0,
+          1526
+        ],
+        [
+          1287.15,
+          30198
+        ],
+        [
+          2158.39,
+          226806
+        ],
+        [
+          3017.37,
+          669174
+        ],
+        [
+          3847.31,
+          882166
+        ],
+        [
+          3847.55,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 2.18,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-HY2"
+        ],
+        [
+          "JP-TUIC"
+        ]
+      ]
+    },
+    {
+      "utc": "2026-12-25T04:48:38.308124+00:00",
+      "run_id": "v4_r1_diag2_b33627b7",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://postman-echo.com:443/post",
+      "direction": "ul",
+      "size_bytes": 262144,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 14.67,
+      "tls_ms": null,
+      "ttfb_ms": null,
+      "complete_ms": 6029.26,
+      "bytes_transferred": 0,
+      "server_confirmed_bytes": null,
+      "first_byte_received": false,
+      "last_progress_ms": null,
+      "progress_trace": [],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=target_tls: _ssl.c:993: The handshake operation timed out",
+      "failure_stage": "target_tls",
+      "observed_chains": []
+    },
+    {
+      "utc": "2026-12-25T04:48:44.338015+00:00",
+      "run_id": "v4_r1_diag2_b33627b7",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-ANYTLS-DIRECT",
+      "reused_conn": false,
+      "target": "https://postman-echo.com:443/post",
+      "direction": "ul",
+      "size_bytes": 262144,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 15.4,
+      "tls_ms": 296.36,
+      "ttfb_ms": 1497.61,
+      "complete_ms": 1497.63,
+      "bytes_transferred": 262144,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 1497.61,
+      "progress_trace": [
+        [
+          0.76,
+          262144
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "BadHTTPStatus",
+      "error_detail": "HTTP/1.1 500 Internal Server Error",
+      "failure_stage": "ul_bad_status",
+      "observed_chains": [
+        [
+          "JP-HY2"
+        ]
+      ]
+    },
+    {
+      "utc": "2026-12-25T04:48:46.150343+00:00",
+      "run_id": "v4_r1_diag2_b33627b7",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC",
+      "reused_conn": false,
+      "target": "https://postman-echo.com:443/post",
+      "direction": "ul",
+      "size_bytes": 262144,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 3.69,
+      "tls_ms": 264.63,
+      "ttfb_ms": 1237.2,
+      "complete_ms": 1237.22,
+      "bytes_transferred": 262144,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 1237.2,
+      "progress_trace": [
+        [
+          10.44,
+          262144
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "BadHTTPStatus",
+      "error_detail": "HTTP/1.1 500 Internal Server Error",
+      "failure_stage": "ul_bad_status",
+      "observed_chains": [
+        [
+          "JP-HY2"
+        ],
+        [
+          "JP-GRPC"
+        ]
+      ]
+    },
+    {
+      "utc": "2026-12-25T04:48:47.681854+00:00",
+      "run_id": "v4_r1_diag2_b33627b7",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-TUIC",
+      "reused_conn": false,
+      "target": "https://postman-echo.com:443/post",
+      "direction": "ul",
+      "size_bytes": 262144,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.81,
+      "tls_ms": 280.2,
+      "ttfb_ms": 1290.65,
+      "complete_ms": 1290.67,
+      "bytes_transferred": 262144,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 1290.65,
+      "progress_trace": [
+        [
+          36.57,
+          262144
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "BadHTTPStatus",
+      "error_detail": "HTTP/1.1 500 Internal Server Error",
+      "failure_stage": "ul_bad_status",
+      "observed_chains": [
+        [
+          "JP-HY2"
+        ],
+        [
+          "JP-TUIC"
+        ]
+      ]
+    },
+    {
+      "utc": "2026-12-25T04:48:49.256316+00:00",
+      "run_id": "v4_r1_diag2_b33627b7",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.77,
+      "tls_ms": 613.96,
+      "ttfb_ms": 868.65,
+      "complete_ms": 11129.17,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 11129.16,
+      "progress_trace": [
+        [
+          868.68,
+          49
+        ],
+        [
+          868.7,
+          1418
+        ],
+        [
+          1837.75,
+          47063
+        ],
+        [
+          2945.49,
+          168613
+        ],
+        [
+          4567.19,
+          315063
+        ],
+        [
+          5881.99,
+          491520
+        ],
+        [
+          7502.24,
+          622574
+        ],
+        [
+          8568.47,
+          737262
+        ],
+        [
+          9629.7,
+          851950
+        ],
+        [
+          11114.6,
+          966647
+        ],
+        [
+          11129.16,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 0.754,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-HY2"
+        ],
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ]
+    },
+    {
+      "utc": "2026-12-25T04:49:01.018291+00:00",
+      "run_id": "v4_r1_diag2_b33627b7",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-ANYTLS-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 13.76,
+      "tls_ms": 289.13,
+      "ttfb_ms": 1308.92,
+      "complete_ms": 12097.25,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 12097.22,
+      "progress_trace": [
+        [
+          1308.95,
+          45
+        ],
+        [
+          1308.97,
+          1414
+        ],
+        [
+          2541.98,
+          73474
+        ],
+        [
+          3469.7,
+          181300
+        ],
+        [
+          4307.11,
+          278531
+        ],
+        [
+          5706.4,
+          433381
+        ],
+        [
+          6876.93,
+          531685
+        ],
+        [
+          7692.92,
+          646528
+        ],
+        [
+          8793.15,
+          744832
+        ],
+        [
+          10069.9,
+          875904
+        ],
+        [
+          11711.4,
+          954030
+        ],
+        [
+          12097.22,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 0.693,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-HY2"
+        ]
+      ]
+    }
+  ]
+}

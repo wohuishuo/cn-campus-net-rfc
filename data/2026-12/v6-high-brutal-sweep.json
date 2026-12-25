@@ -1,0 +1,253 @@
+{
+  "run_id": "v6_high_brutal_b7fdcb56",
+  "utc": "2026-12-25T11:43:40.462419+00:00",
+  "vps_pre": {
+    "mem_mib": 501.48,
+    "load_1m": 0.204,
+    "udp": "Udp: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti MemErrors\nUdp: 2395975 1905 0 2396444 0 0 0 0 0\nUdpLite: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti MemErrors"
+  },
+  "vps_post": {
+    "mem_mib": 454.2,
+    "load_1m": 0.398,
+    "health": "healthy",
+    "udp": "Udp: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti MemErrors\nUdp: 2396184 1905 0 2396653 0 0 0 0 0\nUdpLite: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti MemErrors"
+  },
+  "summary": {
+    "HY2_75_30": {
+      "override": {
+        "down": "75 Mbps",
+        "up": "30 Mbps"
+      },
+      "dl8_ok": "2/2",
+      "dl8_p50_mbps": 23.4,
+      "par8_dl_p50_mbps": 33.5,
+      "ul8_ok": "2/2",
+      "ul8_p50_mbps": 22.67,
+      "par4_ul_p50_mbps": 21.18,
+      "bloat_p50_ms": 656.45
+    },
+    "HY2_100_60": {
+      "override": {
+        "down": "100 Mbps",
+        "up": "60 Mbps"
+      },
+      "dl8_ok": "2/2",
+      "dl8_p50_mbps": 34.41,
+      "par8_dl_p50_mbps": 42.31,
+      "ul8_ok": "2/2",
+      "ul8_p50_mbps": 47.46,
+      "par4_ul_p50_mbps": 30.92,
+      "bloat_p50_ms": -3.0
+    },
+    "HY2_120_100": {
+      "override": {
+        "down": "120 Mbps",
+        "up": "100 Mbps"
+      },
+      "dl8_ok": "2/2",
+      "dl8_p50_mbps": 27.74,
+      "par8_dl_p50_mbps": 50.07,
+      "ul8_ok": "2/2",
+      "ul8_p50_mbps": 57.12,
+      "par4_ul_p50_mbps": 41.13,
+      "bloat_p50_ms": 684.75
+    },
+    "HY2_150_140": {
+      "override": {
+        "down": "150 Mbps",
+        "up": "140 Mbps"
+      },
+      "dl8_ok": "2/2",
+      "dl8_p50_mbps": 35.16,
+      "par8_dl_p50_mbps": 44.16,
+      "ul8_ok": "2/2",
+      "ul8_p50_mbps": 82.01,
+      "par4_ul_p50_mbps": 40.8,
+      "bloat_p50_ms": -888.15
+    },
+    "HY2_200_180": {
+      "override": {
+        "down": "200 Mbps",
+        "up": "180 Mbps"
+      },
+      "dl8_ok": "2/2",
+      "dl8_p50_mbps": 29.99,
+      "par8_dl_p50_mbps": 46.86,
+      "ul8_ok": "2/2",
+      "ul8_p50_mbps": 62.23,
+      "par4_ul_p50_mbps": 42.14,
+      "bloat_p50_ms": -4.5
+    },
+    "HY2_250_180": {
+      "override": {
+        "down": "250 Mbps",
+        "up": "180 Mbps"
+      },
+      "dl8_ok": "2/2",
+      "dl8_p50_mbps": 29.84,
+      "par8_dl_p50_mbps": 46.0,
+      "ul8_ok": "2/2",
+      "ul8_p50_mbps": 98.68,
+      "par4_ul_p50_mbps": 57.67,
+      "bloat_p50_ms": 12.75
+    }
+  },
+  "rows": [
+    {
+      "round": 1,
+      "arm": "HY2_200_180",
+      "dl8_ok": true,
+      "dl8_mbps": 42.043,
+      "ul8_ok": true,
+      "ul8_mbps": 75.962,
+      "par8x2m_dl_mbps": 54.51,
+      "par8x2m_ok": "8/8",
+      "par4x2m_ul_mbps": 30.87,
+      "par4x2m_ok": "4/4",
+      "bloat_ms": -6.7
+    },
+    {
+      "round": 1,
+      "arm": "HY2_75_30",
+      "dl8_ok": true,
+      "dl8_mbps": 26.842,
+      "ul8_ok": true,
+      "ul8_mbps": 25.964,
+      "par8x2m_dl_mbps": 36.88,
+      "par8x2m_ok": "8/8",
+      "par4x2m_ul_mbps": 20.4,
+      "par4x2m_ok": "4/4",
+      "bloat_ms": 3.7
+    },
+    {
+      "round": 1,
+      "arm": "HY2_120_100",
+      "dl8_ok": true,
+      "dl8_mbps": 30.208,
+      "ul8_ok": true,
+      "ul8_mbps": 41.207,
+      "par8x2m_dl_mbps": 55.94,
+      "par8x2m_ok": "8/8",
+      "par4x2m_ul_mbps": 48.4,
+      "par4x2m_ok": "4/4",
+      "bloat_ms": 879.2
+    },
+    {
+      "round": 1,
+      "arm": "HY2_150_140",
+      "dl8_ok": true,
+      "dl8_mbps": 31.977,
+      "ul8_ok": true,
+      "ul8_mbps": 77.552,
+      "par8x2m_dl_mbps": 37.98,
+      "par8x2m_ok": "8/8",
+      "par4x2m_ul_mbps": 34.87,
+      "par4x2m_ok": "4/4",
+      "bloat_ms": -1765.9
+    },
+    {
+      "round": 1,
+      "arm": "HY2_100_60",
+      "dl8_ok": true,
+      "dl8_mbps": 33.11,
+      "ul8_ok": true,
+      "ul8_mbps": 47.674,
+      "par8x2m_dl_mbps": 48.52,
+      "par8x2m_ok": "8/8",
+      "par4x2m_ul_mbps": 30.99,
+      "par4x2m_ok": "4/4",
+      "bloat_ms": -1.0
+    },
+    {
+      "round": 1,
+      "arm": "HY2_250_180",
+      "dl8_ok": true,
+      "dl8_mbps": 35.268,
+      "ul8_ok": true,
+      "ul8_mbps": 96.048,
+      "par8x2m_dl_mbps": 53.61,
+      "par8x2m_ok": "8/8",
+      "par4x2m_ul_mbps": 53.99,
+      "par4x2m_ok": "4/4",
+      "bloat_ms": 26.7
+    },
+    {
+      "round": 2,
+      "arm": "HY2_150_140",
+      "dl8_ok": true,
+      "dl8_mbps": 38.35,
+      "ul8_ok": true,
+      "ul8_mbps": 86.468,
+      "par8x2m_dl_mbps": 50.34,
+      "par8x2m_ok": "8/8",
+      "par4x2m_ul_mbps": 46.72,
+      "par4x2m_ok": "4/4",
+      "bloat_ms": -10.4
+    },
+    {
+      "round": 2,
+      "arm": "HY2_100_60",
+      "dl8_ok": true,
+      "dl8_mbps": 35.708,
+      "ul8_ok": true,
+      "ul8_mbps": 47.244,
+      "par8x2m_dl_mbps": 36.11,
+      "par8x2m_ok": "8/8",
+      "par4x2m_ul_mbps": 30.86,
+      "par4x2m_ok": "4/4",
+      "bloat_ms": -5.0
+    },
+    {
+      "round": 2,
+      "arm": "HY2_120_100",
+      "dl8_ok": true,
+      "dl8_mbps": 25.268,
+      "ul8_ok": true,
+      "ul8_mbps": 73.027,
+      "par8x2m_dl_mbps": 44.2,
+      "par8x2m_ok": "8/8",
+      "par4x2m_ul_mbps": 33.86,
+      "par4x2m_ok": "4/4",
+      "bloat_ms": 490.3
+    },
+    {
+      "round": 2,
+      "arm": "HY2_250_180",
+      "dl8_ok": true,
+      "dl8_mbps": 24.422,
+      "ul8_ok": true,
+      "ul8_mbps": 101.316,
+      "par8x2m_dl_mbps": 38.39,
+      "par8x2m_ok": "8/8",
+      "par4x2m_ul_mbps": 61.35,
+      "par4x2m_ok": "4/4",
+      "bloat_ms": -1.2
+    },
+    {
+      "round": 2,
+      "arm": "HY2_75_30",
+      "dl8_ok": true,
+      "dl8_mbps": 19.958,
+      "ul8_ok": true,
+      "ul8_mbps": 19.38,
+      "par8x2m_dl_mbps": 30.12,
+      "par8x2m_ok": "8/8",
+      "par4x2m_ul_mbps": 21.96,
+      "par4x2m_ok": "4/4",
+      "bloat_ms": 1309.2
+    },
+    {
+      "round": 2,
+      "arm": "HY2_200_180",
+      "dl8_ok": true,
+      "dl8_mbps": 17.946,
+      "ul8_ok": true,
+      "ul8_mbps": 48.489,
+      "par8x2m_dl_mbps": 39.22,
+      "par8x2m_ok": "8/8",
+      "par4x2m_ul_mbps": 53.41,
+      "par4x2m_ok": "4/4",
+      "bloat_ms": -2.3
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "run_id": "v4_fault_inj_2d10fd55",
+  "utc": "2026-12-25T05:06:35.462308+00:00",
+  "baseline_sha256": "5b910e4de745dd520afd2e49b8dcc6eea17ea8488344598837c838126b648c04",
+  "candidate_sha256": "926dd96f082547a7355eabdcab292badbc5999dc2298d4ea1594961b48c75f9a",
+  "production_unchanged": true,
+  "summary": {
+    "independent_events": 5,
+    "baseline": {
+      "first_request_survived": "5/5",
+      "recovery_ms_p50": 856.58,
+      "recovery_ms_p95": 1093.0
+    },
+    "candidate_phi_fallback": {
+      "first_request_survived": "5/5",
+      "recovery_ms_p50": 574.23,
+      "recovery_ms_p95": 2082.5
+    }
+  },
+  "events": [
+    {
+      "event_idx": 1,
+      "pre_fault_delay_s": 1.65,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "pre_ok": {
+        "baseline": true,
+        "candidate": true
+      },
+      "candidate": {
+        "first_req_ok": true,
+        "attempts_to_recover": 1,
+        "fault_to_first_ok_ms": 1680.95
+      },
+      "baseline": {
+        "first_req_ok": true,
+        "attempts_to_recover": 1,
+        "fault_to_first_ok_ms": 859.53
+      }
+    },
+    {
+      "event_idx": 2,
+      "pre_fault_delay_s": 0.53,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "pre_ok": {
+        "baseline": true,
+        "candidate": true
+      },
+      "candidate": {
+        "first_req_ok": true,
+        "attempts_to_recover": 1,
+        "fault_to_first_ok_ms": 2182.89
+      },
+      "baseline": {
+        "first_req_ok": true,
+        "attempts_to_recover": 1,
+        "fault_to_first_ok_ms": 564.93
+      }
+    },
+    {
+      "event_idx": 3,
+      "pre_fault_delay_s": 1.23,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "pre_ok": {
+        "baseline": true,
+        "candidate": true
+      },
+      "baseline": {
+        "first_req_ok": true,
+        "attempts_to_recover": 1,
+        "fault_to_first_ok_ms": 608.44
+      },
+      "candidate": {
+        "first_req_ok": true,
+        "attempts_to_recover": 1,
+        "fault_to_first_ok_ms": 536.1
+      }
+    },
+    {
+      "event_idx": 4,
+      "pre_fault_delay_s": 1.4,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "pre_ok": {
+        "baseline": true,
+        "candidate": true
+      },
+      "candidate": {
+        "first_req_ok": true,
+        "attempts_to_recover": 1,
+        "fault_to_first_ok_ms": 551.21
+      },
+      "baseline": {
+        "first_req_ok": true,
+        "attempts_to_recover": 1,
+        "fault_to_first_ok_ms": 856.58
+      }
+    },
+    {
+      "event_idx": 5,
+      "pre_fault_delay_s": 1.37,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "pre_ok": {
+        "baseline": true,
+        "candidate": true
+      },
+      "baseline": {
+        "first_req_ok": true,
+        "attempts_to_recover": 1,
+        "fault_to_first_ok_ms": 1151.37
+      },
+      "candidate": {
+        "first_req_ok": true,
+        "attempts_to_recover": 1,
+        "fault_to_first_ok_ms": 574.23
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "run_id": "v5_ovh10m_051ba8ab",
+  "utc": "2026-12-25T10:02:32.070912+00:00",
+  "summary": {
+    "HY2_BBR_base": {
+      "ok": "2/2",
+      "p50_mbps": 14.16,
+      "rows": [
+        {
+          "round": 1,
+          "arm": "HY2_BBR_base",
+          "ok": true,
+          "bytes": 10485760,
+          "mbps": 19.403,
+          "tot_ms": 4323.39,
+          "err": null
+        },
+        {
+          "round": 2,
+          "arm": "HY2_BBR_base",
+          "ok": true,
+          "bytes": 10485760,
+          "mbps": 8.925,
+          "tot_ms": 9399.34,
+          "err": null
+        }
+      ]
+    },
+    "HY2_Brutal_50_25": {
+      "ok": "2/2",
+      "p50_mbps": 15.06,
+      "rows": [
+        {
+          "round": 1,
+          "arm": "HY2_Brutal_50_25",
+          "ok": true,
+          "bytes": 10485760,
+          "mbps": 12.456,
+          "tot_ms": 6734.41,
+          "err": null
+        },
+        {
+          "round": 2,
+          "arm": "HY2_Brutal_50_25",
+          "ok": true,
+          "bytes": 10485760,
+          "mbps": 17.667,
+          "tot_ms": 4748.08,
+          "err": null
+        }
+      ]
+    },
+    "HY2_Brutal_75_30": {
+      "ok": "2/2",
+      "p50_mbps": 15.1,
+      "rows": [
+        {
+          "round": 1,
+          "arm": "HY2_Brutal_75_30",
+          "ok": true,
+          "bytes": 10485760,
+          "mbps": 17.669,
+          "tot_ms": 4747.54,
+          "err": null
+        },
+        {
+          "round": 2,
+          "arm": "HY2_Brutal_75_30",
+          "ok": true,
+          "bytes": 10485760,
+          "mbps": 12.528,
+          "tot_ms": 6696.08,
+          "err": null
+        }
+      ]
+    },
+    "TUIC_base": {
+      "ok": "1/2",
+      "p50_mbps": 14.22,
+      "rows": [
+        {
+          "round": 1,
+          "arm": "TUIC_base",
+          "ok": true,
+          "bytes": 10485760,
+          "mbps": 14.217,
+          "tot_ms": 5900.45,
+          "err": null
+        },
+        {
+          "round": 2,
+          "arm": "TUIC_base",
+          "ok": false,
+          "bytes": 5944821,
+          "mbps": null,
+          "tot_ms": 35008.13,
+          "err": "IdleTimeout"
+        }
+      ]
+    }
+  }
+}

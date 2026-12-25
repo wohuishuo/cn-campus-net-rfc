@@ -1,0 +1,37 @@
+{
+  "run_id": "v6_live_e2e_b8fd281b",
+  "utc": "2026-12-25T11:48:36.430820+00:00",
+  "hy2_live_params": {
+    "down": "150 Mbps",
+    "up": "180 Mbps"
+  },
+  "jp_auto_now": "JP-QUIC-FAST",
+  "jp_quic_fast_now": "JP-TUIC",
+  "dl_8m_ok": true,
+  "dl_8m_mbps": 31.432,
+  "dl_8m_ms": 2135.07,
+  "ul_8m_ok": true,
+  "ul_8m_mbps": 76.487,
+  "ul_8m_ms": 877.39,
+  "par_8x2m_ok": "8/8",
+  "par_8x2m_mbps": 25.47,
+  "ovh_10m_ok": true,
+  "ovh_10m_mbps": 9.651,
+  "cn_baidu_direct_ok": true,
+  "cn_baidu_ttfb_ms": 14.92,
+  "vps_health": {
+    "mihomo_id": "<MIHOMO_CONTAINER_V6>",
+    "mihomo_started_at": "2026-12-25T11:39:47.268985401Z",
+    "mihomo_restarts": 0,
+    "mihomo_health": "healthy",
+    "sub_id": "<SUB_CONTAINER>",
+    "sub_started_at": "2026-12-24T15:23:17.384416058Z",
+    "sub_health": "healthy",
+    "mem_available_mib": 474.64,
+    "mem_total_mib": 961.49,
+    "load_1m": 0.089,
+    "disk_free_gib": 13.25,
+    "reachable": true,
+    "utc": "2026-12-25T11:48:42.175729+00:00"
+  }
+}

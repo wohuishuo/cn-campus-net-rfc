@@ -1,0 +1,36 @@
+{
+  "run_id": "v5_live_verify_0e93dade",
+  "utc": "2026-12-25T10:05:48.702053+00:00",
+  "desktop_live": {
+    "jp_auto_now": "JP-QUIC-FAST",
+    "jp_quic_fast_now": "JP-HY2",
+    "dl_8m_ok": true,
+    "dl_8m_mbps": 25.897,
+    "dl_8m_ms": 2591.38,
+    "ul_4m_ok": true,
+    "ul_4m_mbps": 22.079,
+    "ul_4m_ms": 1519.75,
+    "ovh_1m_ok": true,
+    "ovh_1m_mbps": 2.008,
+    "cn_baidu_direct_ok": true,
+    "cn_baidu_ttfb_ms": 14.57
+  },
+  "mobile_live_clean": {
+    "jp_mobile_auto_now": "JP-MOBILE-QUIC",
+    "jp_mobile_quic_now": "JP-HY2",
+    "dl_4m_ok": true,
+    "dl_4m_mbps": 17.467,
+    "ul_2m_ok": true,
+    "ul_2m_mbps": 17.419
+  },
+  "mobile_live_udp_blocked_failover": {
+    "old_mobile_yaml_in_this_scenario": "0% (100% outage — zero TCP nodes)",
+    "failover_to_tcp_group": true,
+    "failover_detect_s": 5.04,
+    "tcp_selected_node": "JP-GRPC-DIRECT",
+    "https_204_ok": true,
+    "https_204_ttfb_ms": 271.19,
+    "dl_256k_ok": true,
+    "dl_256k_mbps": 0.2
+  }
+}

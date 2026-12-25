@@ -1,0 +1,3478 @@
+{
+  "run_id": "v4_ab_3win_e5d12cda",
+  "utc": "2026-12-25T05:04:53.942016+00:00",
+  "baseline_sha256": "5b910e4de745dd520afd2e49b8dcc6eea17ea8488344598837c838126b648c04",
+  "candidate_v4_gun_sha256": "dace34f8d0d9a557c069a8699663393bfc916b7da6a4e9616c2dadc7e81007f0",
+  "production_unchanged": true,
+  "mib_used": 51.0,
+  "candidate_code_execution_proof": {
+    "A_Base": {
+      "matched_lines": 0,
+      "samples": []
+    },
+    "B1_CfgPool2Ping": {
+      "matched_lines": 0,
+      "samples": []
+    },
+    "B2_GunPatch": {
+      "matched_lines": 0,
+      "samples": []
+    }
+  },
+  "resource_usage": {
+    "A_Base": {
+      "rss_mib": 32.43,
+      "handles": 335
+    },
+    "B1_CfgPool2Ping": {
+      "rss_mib": 30.43,
+      "handles": 335
+    },
+    "B2_GunPatch": {
+      "rss_mib": 31.91,
+      "handles": 341
+    }
+  },
+  "summary": {
+    "CF_DL_1MiB": {
+      "A_Base": {
+        "ok": "3/6",
+        "sr_pct": 50.0,
+        "wilson_ci95": [
+          18.762,
+          81.238
+        ],
+        "effective_mbps": 0.375,
+        "success_only_mbps_p50": 1.32,
+        "complete_ms_p50": 6350.6,
+        "complete_ms_p95": 10334.38,
+        "jitter_mad_ms": 3607.42,
+        "tls_ms_p50": 640.5,
+        "tls_ms_p95": 1244.45,
+        "max_consec_fails": 3,
+        "ssleof_fails": 0,
+        "idle_timeout_fails": 3,
+        "deadline_fails": 0
+      },
+      "B1_CfgPool2Ping": {
+        "ok": "2/6",
+        "sr_pct": 33.3,
+        "wilson_ci95": [
+          9.677,
+          70.001
+        ],
+        "effective_mbps": 0.218,
+        "success_only_mbps_p50": 1.02,
+        "complete_ms_p50": 8420.27,
+        "complete_ms_p95": 9579.88,
+        "jitter_mad_ms": 2576.91,
+        "tls_ms_p50": 483.96,
+        "tls_ms_p95": 1698.34,
+        "max_consec_fails": 4,
+        "ssleof_fails": 0,
+        "idle_timeout_fails": 4,
+        "deadline_fails": 0
+      },
+      "B2_GunPatch": {
+        "ok": "4/6",
+        "sr_pct": 66.7,
+        "wilson_ci95": [
+          29.999,
+          90.323
+        ],
+        "effective_mbps": 0.544,
+        "success_only_mbps_p50": 1.09,
+        "complete_ms_p50": 7703.82,
+        "complete_ms_p95": 10787.67,
+        "jitter_mad_ms": 3137.51,
+        "tls_ms_p50": 777.45,
+        "tls_ms_p95": 1513.31,
+        "max_consec_fails": 2,
+        "ssleof_fails": 0,
+        "idle_timeout_fails": 2,
+        "deadline_fails": 0
+      },
+      "paired_sr_diff_ci95_pp": {
+        "B1_minus_A": [
+          -83.3333,
+          50.0
+        ],
+        "B2_minus_A": [
+          -50.0,
+          83.3333
+        ]
+      }
+    },
+    "CF_UL_1MiB": {
+      "A_Base": {
+        "ok": "5/6",
+        "sr_pct": 83.3,
+        "wilson_ci95": [
+          43.65,
+          96.995
+        ],
+        "effective_mbps": 1.784,
+        "success_only_mbps_p50": 3.11,
+        "complete_ms_p50": 2694.94,
+        "complete_ms_p95": 7062.86,
+        "jitter_mad_ms": 3415.49,
+        "tls_ms_p50": 307.03,
+        "tls_ms_p95": 1253.73,
+        "max_consec_fails": 1,
+        "ssleof_fails": 0,
+        "idle_timeout_fails": 1,
+        "deadline_fails": 0
+      },
+      "B1_CfgPool2Ping": {
+        "ok": "5/6",
+        "sr_pct": 83.3,
+        "wilson_ci95": [
+          43.65,
+          96.995
+        ],
+        "effective_mbps": 2.673,
+        "success_only_mbps_p50": 5.13,
+        "complete_ms_p50": 1635.28,
+        "complete_ms_p95": 2542.33,
+        "jitter_mad_ms": 711.5,
+        "tls_ms_p50": 883.88,
+        "tls_ms_p95": 1080.78,
+        "max_consec_fails": 1,
+        "ssleof_fails": 0,
+        "idle_timeout_fails": 1,
+        "deadline_fails": 0
+      },
+      "B2_GunPatch": {
+        "ok": "6/6",
+        "sr_pct": 100.0,
+        "wilson_ci95": [
+          60.967,
+          100.0
+        ],
+        "effective_mbps": 4.616,
+        "success_only_mbps_p50": 4.28,
+        "complete_ms_p50": 1963.65,
+        "complete_ms_p95": 2324.67,
+        "jitter_mad_ms": 446.58,
+        "tls_ms_p50": 733.59,
+        "tls_ms_p95": 1263.01,
+        "max_consec_fails": 0,
+        "ssleof_fails": 0,
+        "idle_timeout_fails": 0,
+        "deadline_fails": 0
+      },
+      "paired_sr_diff_ci95_pp": {
+        "B1_minus_A": [
+          -50.0,
+          50.0
+        ],
+        "B2_minus_A": [
+          0.0,
+          50.0
+        ]
+      }
+    },
+    "OVH_DL_1MiB": {
+      "A_Base": {
+        "ok": "0/5",
+        "sr_pct": 0.0,
+        "wilson_ci95": [
+          0.0,
+          43.448
+        ],
+        "effective_mbps": 0.0,
+        "success_only_mbps_p50": null,
+        "complete_ms_p50": null,
+        "complete_ms_p95": null,
+        "jitter_mad_ms": null,
+        "tls_ms_p50": 2497.52,
+        "tls_ms_p95": 5481.95,
+        "max_consec_fails": 5,
+        "ssleof_fails": 0,
+        "idle_timeout_fails": 5,
+        "deadline_fails": 0
+      },
+      "B1_CfgPool2Ping": {
+        "ok": "4/5",
+        "sr_pct": 80.0,
+        "wilson_ci95": [
+          37.553,
+          96.378
+        ],
+        "effective_mbps": 1.11,
+        "success_only_mbps_p50": 2.42,
+        "complete_ms_p50": 3477.98,
+        "complete_ms_p95": 5031.75,
+        "jitter_mad_ms": 762.04,
+        "tls_ms_p50": 1439.57,
+        "tls_ms_p95": 4286.7,
+        "max_consec_fails": 1,
+        "ssleof_fails": 0,
+        "idle_timeout_fails": 1,
+        "deadline_fails": 0
+      },
+      "B2_GunPatch": {
+        "ok": "5/5",
+        "sr_pct": 100.0,
+        "wilson_ci95": [
+          56.552,
+          100.0
+        ],
+        "effective_mbps": 1.136,
+        "success_only_mbps_p50": 1.07,
+        "complete_ms_p50": 7846.2,
+        "complete_ms_p95": 9842.1,
+        "jitter_mad_ms": 2438.03,
+        "tls_ms_p50": 770.18,
+        "tls_ms_p95": 2118.21,
+        "max_consec_fails": 0,
+        "ssleof_fails": 0,
+        "idle_timeout_fails": 0,
+        "deadline_fails": 0
+      },
+      "paired_sr_diff_ci95_pp": {
+        "B1_minus_A": [
+          40.0,
+          100.0
+        ],
+        "B2_minus_A": [
+          100.0,
+          100.0
+        ]
+      }
+    },
+    "ALL_DL_1MiB": {
+      "A_Base": {
+        "ok": "3/11",
+        "sr_pct": 27.3,
+        "wilson_ci95": [
+          9.746,
+          56.565
+        ],
+        "effective_mbps": 0.189,
+        "success_only_mbps_p50": 1.32,
+        "complete_ms_p50": 6350.6,
+        "complete_ms_p95": 10334.38,
+        "jitter_mad_ms": 3607.42,
+        "tls_ms_p50": 967.38,
+        "tls_ms_p95": 4793.54,
+        "max_consec_fails": 8,
+        "ssleof_fails": 0,
+        "idle_timeout_fails": 8,
+        "deadline_fails": 0
+      },
+      "B1_CfgPool2Ping": {
+        "ok": "6/11",
+        "sr_pct": 54.5,
+        "wilson_ci95": [
+          28.009,
+          78.729
+        ],
+        "effective_mbps": 0.47,
+        "success_only_mbps_p50": 1.95,
+        "complete_ms_p50": 4450.02,
+        "complete_ms_p95": 9064.5,
+        "jitter_mad_ms": 1342.76,
+        "tls_ms_p50": 764.61,
+        "tls_ms_p95": 3406.56,
+        "max_consec_fails": 4,
+        "ssleof_fails": 0,
+        "idle_timeout_fails": 5,
+        "deadline_fails": 0
+      },
+      "B2_GunPatch": {
+        "ok": "9/11",
+        "sr_pct": 81.8,
+        "wilson_ci95": [
+          52.302,
+          94.863
+        ],
+        "effective_mbps": 0.766,
+        "success_only_mbps_p50": 1.07,
+        "complete_ms_p50": 7846.2,
+        "complete_ms_p95": 10894.99,
+        "jitter_mad_ms": 2418.63,
+        "tls_ms_p50": 770.18,
+        "tls_ms_p95": 1917.03,
+        "max_consec_fails": 2,
+        "ssleof_fails": 0,
+        "idle_timeout_fails": 2,
+        "deadline_fails": 0
+      },
+      "paired_sr_diff_ci95_pp": {
+        "B1_minus_A": [
+          -27.2727,
+          72.7273
+        ],
+        "B2_minus_A": [
+          0.0,
+          100.0
+        ]
+      }
+    },
+    "ALL_TRANSFERS": {
+      "A_Base": {
+        "ok": "8/17",
+        "sr_pct": 47.1,
+        "wilson_ci95": [
+          26.165,
+          69.037
+        ],
+        "effective_mbps": 0.428,
+        "success_only_mbps_p50": 2.28,
+        "complete_ms_p50": 3939.41,
+        "complete_ms_p95": 9839.35,
+        "jitter_mad_ms": 4784.11,
+        "tls_ms_p50": 865.63,
+        "tls_ms_p95": 4219.86,
+        "max_consec_fails": 5,
+        "ssleof_fails": 0,
+        "idle_timeout_fails": 9,
+        "deadline_fails": 0
+      },
+      "B1_CfgPool2Ping": {
+        "ok": "11/17",
+        "sr_pct": 64.7,
+        "wilson_ci95": [
+          41.3,
+          82.69
+        ],
+        "effective_mbps": 0.752,
+        "success_only_mbps_p50": 2.8,
+        "complete_ms_p50": 2994.95,
+        "complete_ms_p95": 8420.27,
+        "jitter_mad_ms": 3488.29,
+        "tls_ms_p50": 859.83,
+        "tls_ms_p95": 2511.87,
+        "max_consec_fails": 3,
+        "ssleof_fails": 0,
+        "idle_timeout_fails": 6,
+        "deadline_fails": 0
+      },
+      "B2_GunPatch": {
+        "ok": "15/17",
+        "sr_pct": 88.2,
+        "wilson_ci95": [
+          65.664,
+          96.712
+        ],
+        "effective_mbps": 1.15,
+        "success_only_mbps_p50": 1.55,
+        "complete_ms_p50": 5420.32,
+        "complete_ms_p95": 10610.58,
+        "jitter_mad_ms": 3894.26,
+        "tls_ms_p50": 770.18,
+        "tls_ms_p95": 1682.06,
+        "max_consec_fails": 1,
+        "ssleof_fails": 0,
+        "idle_timeout_fails": 2,
+        "deadline_fails": 0
+      },
+      "paired_sr_diff_ci95_pp": {
+        "B1_minus_A": [
+          -23.5294,
+          52.9412
+        ],
+        "B2_minus_A": [
+          5.8824,
+          70.5882
+        ]
+      }
+    }
+  },
+  "records": [
+    {
+      "utc": "2026-12-25T04:57:00.877896+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 1.68,
+      "tls_ms": 1915.41,
+      "ttfb_ms": 399.16,
+      "complete_ms": 15004.43,
+      "bytes_transferred": 888485,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 12689.23,
+      "progress_trace": [
+        [
+          399.2,
+          49
+        ],
+        [
+          834.2,
+          15108
+        ],
+        [
+          1654.72,
+          79282
+        ],
+        [
+          2822.9,
+          168604
+        ],
+        [
+          4124.02,
+          215123
+        ],
+        [
+          5072.72,
+          351461
+        ],
+        [
+          6299.16,
+          449765
+        ],
+        [
+          7310.89,
+          515301
+        ],
+        [
+          8211.55,
+          589806
+        ],
+        [
+          10157.14,
+          671726
+        ],
+        [
+          11399.41,
+          770030
+        ],
+        [
+          12689.17,
+          868334
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=body_download: The read operation timed out",
+      "failure_stage": "body_download",
+      "observed_chains": [],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W1_CF",
+      "pair_idx": 1
+    },
+    {
+      "utc": "2026-12-25T04:57:15.883287+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.89,
+      "tls_ms": 865.63,
+      "ttfb_ms": 391.37,
+      "complete_ms": 10777.02,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 10777.02,
+      "progress_trace": [
+        [
+          391.42,
+          48
+        ],
+        [
+          1084.57,
+          15107
+        ],
+        [
+          2034.29,
+          90910
+        ],
+        [
+          3195.91,
+          234403
+        ],
+        [
+          4031.33,
+          352256
+        ],
+        [
+          5062.31,
+          434176
+        ],
+        [
+          6496.87,
+          548864
+        ],
+        [
+          7639.44,
+          822976
+        ],
+        [
+          8645.47,
+          950254
+        ],
+        [
+          10776.89,
+          983022
+        ],
+        [
+          10777.02,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 0.778,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "A_Base",
+      "window": "W1_CF",
+      "pair_idx": 1
+    },
+    {
+      "utc": "2026-12-25T04:57:27.542059+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.56,
+      "tls_ms": 1525.41,
+      "ttfb_ms": 694.92,
+      "complete_ms": 11274.21,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 11274.2,
+      "progress_trace": [
+        [
+          694.95,
+          55
+        ],
+        [
+          878.19,
+          15620
+        ],
+        [
+          1759.0,
+          86161
+        ],
+        [
+          2814.41,
+          185529
+        ],
+        [
+          3840.29,
+          364206
+        ],
+        [
+          5236.5,
+          491520
+        ],
+        [
+          6310.62,
+          606190
+        ],
+        [
+          7617.51,
+          688101
+        ],
+        [
+          8423.22,
+          770048
+        ],
+        [
+          9339.31,
+          802816
+        ],
+        [
+          10348.83,
+          917504
+        ],
+        [
+          11274.1,
+          1032192
+        ],
+        [
+          11274.2,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 0.744,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B2_GunPatch",
+      "window": "W1_CF",
+      "pair_idx": 1
+    },
+    {
+      "utc": "2026-12-25T04:57:40.345561+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.69,
+      "tls_ms": 290.0,
+      "ttfb_ms": 1874.48,
+      "complete_ms": 1874.49,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 1874.48,
+      "progress_trace": [
+        [
+          1025.3,
+          786432
+        ],
+        [
+          1281.52,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 4.475,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "A_Base",
+      "window": "W1_CF",
+      "pair_idx": 1
+    },
+    {
+      "utc": "2026-12-25T04:57:42.525761+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 14.39,
+      "tls_ms": 1078.33,
+      "ttfb_ms": 2657.78,
+      "complete_ms": 2657.79,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 2657.78,
+      "progress_trace": [
+        [
+          1038.16,
+          688128
+        ],
+        [
+          1292.95,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 3.156,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W1_CF",
+      "pair_idx": 1
+    },
+    {
+      "utc": "2026-12-25T04:57:46.293480+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 14.51,
+      "tls_ms": 608.06,
+      "ttfb_ms": 1895.84,
+      "complete_ms": 1895.86,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 1895.84,
+      "progress_trace": [
+        [
+          1303.51,
+          1015808
+        ],
+        [
+          1303.65,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 4.425,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B2_GunPatch",
+      "window": "W1_CF",
+      "pair_idx": 1
+    },
+    {
+      "utc": "2026-12-25T04:57:48.830365+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 15.13,
+      "tls_ms": 296.42,
+      "ttfb_ms": 887.59,
+      "complete_ms": 15004.17,
+      "bytes_transferred": 417006,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 13371.24,
+      "progress_trace": [
+        [
+          887.62,
+          49
+        ],
+        [
+          887.65,
+          1418
+        ],
+        [
+          2190.13,
+          15620
+        ],
+        [
+          3515.74,
+          139010
+        ],
+        [
+          5246.02,
+          168613
+        ],
+        [
+          6307.38,
+          219361
+        ],
+        [
+          7865.55,
+          235745
+        ],
+        [
+          9260.41,
+          269550
+        ],
+        [
+          10830.66,
+          335086
+        ],
+        [
+          11718.79,
+          351470
+        ],
+        [
+          12618.77,
+          400622
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=body_download: The read operation timed out",
+      "failure_stage": "body_download",
+      "observed_chains": [],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W1_CF",
+      "pair_idx": 2
+    },
+    {
+      "utc": "2026-12-25T04:58:03.835196+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 14.26,
+      "tls_ms": 291.12,
+      "ttfb_ms": 615.15,
+      "complete_ms": 4956.39,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 4956.38,
+      "progress_trace": [
+        [
+          615.19,
+          51
+        ],
+        [
+          870.03,
+          60787
+        ],
+        [
+          1783.43,
+          265920
+        ],
+        [
+          2592.85,
+          446126
+        ],
+        [
+          3416.87,
+          675502
+        ],
+        [
+          4955.91,
+          921262
+        ],
+        [
+          4956.38,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 1.692,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "A_Base",
+      "window": "W1_CF",
+      "pair_idx": 2
+    },
+    {
+      "utc": "2026-12-25T04:58:09.099975+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.62,
+      "tls_ms": 950.78,
+      "ttfb_ms": 969.22,
+      "complete_ms": 15004.49,
+      "bytes_transferred": 970396,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 13837.41,
+      "progress_trace": [
+        [
+          969.27,
+          51
+        ],
+        [
+          969.31,
+          1420
+        ],
+        [
+          2067.39,
+          119993
+        ],
+        [
+          2921.1,
+          185529
+        ],
+        [
+          3834.28,
+          217224
+        ],
+        [
+          4901.21,
+          380608
+        ],
+        [
+          6122.29,
+          462519
+        ],
+        [
+          7122.52,
+          544439
+        ],
+        [
+          8020.61,
+          609957
+        ],
+        [
+          9342.49,
+          659136
+        ],
+        [
+          10833.85,
+          757422
+        ],
+        [
+          12308.2,
+          855726
+        ],
+        [
+          13189.6,
+          937628
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=body_download: The read operation timed out",
+      "failure_stage": "body_download",
+      "observed_chains": [],
+      "arm": "B2_GunPatch",
+      "window": "W1_CF",
+      "pair_idx": 2
+    },
+    {
+      "utc": "2026-12-25T04:58:24.105564+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.89,
+      "tls_ms": 285.89,
+      "ttfb_ms": 2922.4,
+      "complete_ms": 2922.42,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 2922.4,
+      "progress_trace": [
+        [
+          3.03,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 2.87,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "A_Base",
+      "window": "W1_CF",
+      "pair_idx": 2
+    },
+    {
+      "utc": "2026-12-25T04:58:27.334268+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 14.28,
+      "tls_ms": 1081.6,
+      "ttfb_ms": 1541.61,
+      "complete_ms": 1541.63,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 1541.61,
+      "progress_trace": [
+        [
+          6.0,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 5.441,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W1_CF",
+      "pair_idx": 2
+    },
+    {
+      "utc": "2026-12-25T04:58:29.983976+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 14.72,
+      "tls_ms": 912.72,
+      "ttfb_ms": 1041.92,
+      "complete_ms": 1041.95,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 1041.92,
+      "progress_trace": [
+        [
+          4.59,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 8.051,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B2_GunPatch",
+      "window": "W1_CF",
+      "pair_idx": 2
+    },
+    {
+      "utc": "2026-12-25T04:58:31.954943+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.55,
+      "tls_ms": 360.87,
+      "ttfb_ms": 2218.8,
+      "complete_ms": 14999.75,
+      "bytes_transferred": 400613,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 14164.37,
+      "progress_trace": [
+        [
+          2218.84,
+          43
+        ],
+        [
+          2218.89,
+          1412
+        ],
+        [
+          3826.38,
+          30635
+        ],
+        [
+          5732.96,
+          94619
+        ],
+        [
+          6666.53,
+          126314
+        ],
+        [
+          7955.72,
+          160146
+        ],
+        [
+          9380.21,
+          196079
+        ],
+        [
+          10952.48,
+          266376
+        ],
+        [
+          12264.15,
+          299144
+        ],
+        [
+          13214.88,
+          335077
+        ],
+        [
+          14164.29,
+          384229
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=body_download: The read operation timed out",
+      "failure_stage": "body_download",
+      "observed_chains": [],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W1_CF",
+      "pair_idx": 3
+    },
+    {
+      "utc": "2026-12-25T04:58:46.955604+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 14.9,
+      "tls_ms": 318.72,
+      "ttfb_ms": 1047.19,
+      "complete_ms": 15000.58,
+      "bytes_transferred": 851950,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 14525.13,
+      "progress_trace": [
+        [
+          1047.21,
+          39
+        ],
+        [
+          1047.24,
+          1408
+        ],
+        [
+          2012.43,
+          34742
+        ],
+        [
+          3079.09,
+          151697
+        ],
+        [
+          4361.65,
+          208766
+        ],
+        [
+          5741.87,
+          335068
+        ],
+        [
+          7022.95,
+          400604
+        ],
+        [
+          7929.03,
+          433372
+        ],
+        [
+          9460.47,
+          548060
+        ],
+        [
+          10347.28,
+          597212
+        ],
+        [
+          11371.91,
+          671735
+        ],
+        [
+          12897.2,
+          737262
+        ],
+        [
+          14525.08,
+          835575
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=body_download: The read operation timed out",
+      "failure_stage": "body_download",
+      "observed_chains": [],
+      "arm": "B2_GunPatch",
+      "window": "W1_CF",
+      "pair_idx": 3
+    },
+    {
+      "utc": "2026-12-25T04:59:01.956743+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 15.69,
+      "tls_ms": 921.48,
+      "ttfb_ms": 414.63,
+      "complete_ms": 6350.6,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 6350.6,
+      "progress_trace": [
+        [
+          414.65,
+          53
+        ],
+        [
+          1101.95,
+          7406
+        ],
+        [
+          2099.13,
+          111535
+        ],
+        [
+          3091.92,
+          249536
+        ],
+        [
+          3909.36,
+          380590
+        ],
+        [
+          4733.8,
+          560823
+        ],
+        [
+          5557.52,
+          806592
+        ],
+        [
+          6350.6,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 1.321,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "A_Base",
+      "window": "W1_CF",
+      "pair_idx": 3
+    },
+    {
+      "utc": "2026-12-25T04:59:09.266914+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.8,
+      "tls_ms": 635.52,
+      "ttfb_ms": 1477.02,
+      "complete_ms": 1477.05,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 1477.02,
+      "progress_trace": [
+        [
+          3.95,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 5.679,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B2_GunPatch",
+      "window": "W1_CF",
+      "pair_idx": 3
+    },
+    {
+      "utc": "2026-12-25T04:59:11.381851+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 10.91,
+      "tls_ms": 859.83,
+      "ttfb_ms": null,
+      "complete_ms": 6885.21,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": null,
+      "first_byte_received": false,
+      "last_progress_ms": 12.1,
+      "progress_trace": [
+        [
+          12.1,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=ul_wait_receipt: The read operation timed out",
+      "failure_stage": "ul_wait_receipt",
+      "observed_chains": [],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W1_CF",
+      "pair_idx": 3
+    },
+    {
+      "utc": "2026-12-25T04:59:18.267978+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 1.08,
+      "tls_ms": 307.03,
+      "ttfb_ms": 1904.66,
+      "complete_ms": 1904.69,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 1904.66,
+      "progress_trace": [
+        [
+          850.92,
+          704512
+        ],
+        [
+          1120.53,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 4.404,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "A_Base",
+      "window": "W1_CF",
+      "pair_idx": 3
+    },
+    {
+      "utc": "2026-12-25T04:59:45.502159+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 18.74,
+      "tls_ms": 607.05,
+      "ttfb_ms": 2161.05,
+      "complete_ms": 15005.18,
+      "bytes_transferred": 284192,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 12795.28,
+      "progress_trace": [
+        [
+          2161.09,
+          51
+        ],
+        [
+          2161.13,
+          1420
+        ],
+        [
+          3016.71,
+          27897
+        ],
+        [
+          4910.35,
+          66195
+        ],
+        [
+          6054.94,
+          108485
+        ],
+        [
+          7882.67,
+          150775
+        ],
+        [
+          9467.65,
+          180595
+        ],
+        [
+          10301.23,
+          197511
+        ],
+        [
+          11371.07,
+          235040
+        ],
+        [
+          12795.19,
+          267808
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=body_download: The read operation timed out",
+      "failure_stage": "body_download",
+      "observed_chains": [],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W2_CF",
+      "pair_idx": 4
+    },
+    {
+      "utc": "2026-12-25T05:00:00.507915+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.73,
+      "tls_ms": 1352.11,
+      "ttfb_ms": 287.73,
+      "complete_ms": 15005.49,
+      "bytes_transferred": 761061,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 13603.77,
+      "progress_trace": [
+        [
+          287.77,
+          51
+        ],
+        [
+          979.1,
+          33373
+        ],
+        [
+          2383.6,
+          98848
+        ],
+        [
+          3355.17,
+          191850
+        ],
+        [
+          4337.4,
+          237837
+        ],
+        [
+          5278.89,
+          318693
+        ],
+        [
+          6638.49,
+          400613
+        ],
+        [
+          7740.37,
+          449765
+        ],
+        [
+          9462.78,
+          515301
+        ],
+        [
+          10834.2,
+          597221
+        ],
+        [
+          12287.3,
+          646373
+        ],
+        [
+          13131.05,
+          711909
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=body_download: The read operation timed out",
+      "failure_stage": "body_download",
+      "observed_chains": [],
+      "arm": "A_Base",
+      "window": "W2_CF",
+      "pair_idx": 4
+    },
+    {
+      "utc": "2026-12-25T05:00:15.513901+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 16.36,
+      "tls_ms": 1477.01,
+      "ttfb_ms": 654.93,
+      "complete_ms": 7377.0,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 7377.0,
+      "progress_trace": [
+        [
+          654.97,
+          49
+        ],
+        [
+          822.26,
+          25159
+        ],
+        [
+          1955.66,
+          103077
+        ],
+        [
+          2908.84,
+          191850
+        ],
+        [
+          3725.57,
+          315063
+        ],
+        [
+          4741.01,
+          528046
+        ],
+        [
+          5579.24,
+          626341
+        ],
+        [
+          6741.36,
+          835584
+        ],
+        [
+          7377.0,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 1.137,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B2_GunPatch",
+      "window": "W2_CF",
+      "pair_idx": 4
+    },
+    {
+      "utc": "2026-12-25T05:00:24.386287+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.75,
+      "tls_ms": 907.92,
+      "ttfb_ms": 1635.26,
+      "complete_ms": 1635.28,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 1635.26,
+      "progress_trace": [
+        [
+          2.58,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 5.13,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W2_CF",
+      "pair_idx": 4
+    },
+    {
+      "utc": "2026-12-25T05:00:26.954980+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 1.32,
+      "tls_ms": 290.57,
+      "ttfb_ms": 2031.43,
+      "complete_ms": 2031.45,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 2031.43,
+      "progress_trace": [
+        [
+          991.47,
+          851968
+        ],
+        [
+          991.71,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 4.129,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B2_GunPatch",
+      "window": "W2_CF",
+      "pair_idx": 4
+    },
+    {
+      "utc": "2026-12-25T05:00:29.304552+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 14.37,
+      "tls_ms": 331.29,
+      "ttfb_ms": 8097.94,
+      "complete_ms": 8097.97,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 8097.94,
+      "progress_trace": [
+        [
+          1044.15,
+          327680
+        ],
+        [
+          2347.74,
+          442368
+        ],
+        [
+          3652.16,
+          557056
+        ],
+        [
+          4963.94,
+          671744
+        ],
+        [
+          6275.66,
+          901120
+        ],
+        [
+          6538.76,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 1.036,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "A_Base",
+      "window": "W2_CF",
+      "pair_idx": 4
+    },
+    {
+      "utc": "2026-12-25T05:00:37.769951+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.65,
+      "tls_ms": 279.74,
+      "ttfb_ms": 327.22,
+      "complete_ms": 4946.16,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 4946.15,
+      "progress_trace": [
+        [
+          327.26,
+          49
+        ],
+        [
+          888.63,
+          70824
+        ],
+        [
+          1866.41,
+          214068
+        ],
+        [
+          2734.04,
+          482542
+        ],
+        [
+          3567.27,
+          700672
+        ],
+        [
+          4370.95,
+          946432
+        ],
+        [
+          4946.15,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 1.696,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B2_GunPatch",
+      "window": "W2_CF",
+      "pair_idx": 5
+    },
+    {
+      "utc": "2026-12-25T05:00:42.998490+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 12.67,
+      "tls_ms": 415.36,
+      "ttfb_ms": 2252.37,
+      "complete_ms": 15005.78,
+      "bytes_transferred": 200308,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 12879.77,
+      "progress_trace": [
+        [
+          2252.41,
+          45
+        ],
+        [
+          2252.45,
+          1414
+        ],
+        [
+          4284.66,
+          38849
+        ],
+        [
+          6900.14,
+          70824
+        ],
+        [
+          8316.57,
+          108885
+        ],
+        [
+          10855.82,
+          139010
+        ],
+        [
+          11901.39,
+          172842
+        ],
+        [
+          12879.72,
+          187621
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=body_download: The read operation timed out",
+      "failure_stage": "body_download",
+      "observed_chains": [],
+      "arm": "A_Base",
+      "window": "W2_CF",
+      "pair_idx": 5
+    },
+    {
+      "utc": "2026-12-25T05:00:58.004804+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 15.16,
+      "tls_ms": 1047.12,
+      "ttfb_ms": 572.95,
+      "complete_ms": 9708.73,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 9708.71,
+      "progress_trace": [
+        [
+          572.98,
+          45
+        ],
+        [
+          1090.4,
+          16473
+        ],
+        [
+          2014.23,
+          77703
+        ],
+        [
+          3145.01,
+          177062
+        ],
+        [
+          4346.0,
+          318693
+        ],
+        [
+          5763.72,
+          449765
+        ],
+        [
+          6873.57,
+          679123
+        ],
+        [
+          7692.53,
+          728275
+        ],
+        [
+          8499.87,
+          908490
+        ],
+        [
+          9393.72,
+          1039562
+        ],
+        [
+          9708.71,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 0.864,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W2_CF",
+      "pair_idx": 5
+    },
+    {
+      "utc": "2026-12-25T05:01:08.795327+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 14.49,
+      "tls_ms": 268.39,
+      "ttfb_ms": 2080.45,
+      "complete_ms": 2080.47,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 2080.45,
+      "progress_trace": [
+        [
+          896.85,
+          999424
+        ],
+        [
+          897.03,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 4.032,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W2_CF",
+      "pair_idx": 5
+    },
+    {
+      "utc": "2026-12-25T05:01:11.176130+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 3.91,
+      "tls_ms": null,
+      "ttfb_ms": null,
+      "complete_ms": 6022.43,
+      "bytes_transferred": 0,
+      "server_confirmed_bytes": null,
+      "first_byte_received": false,
+      "last_progress_ms": null,
+      "progress_trace": [],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=target_tls: _ssl.c:993: The handshake operation timed out",
+      "failure_stage": "target_tls",
+      "observed_chains": [],
+      "arm": "A_Base",
+      "window": "W2_CF",
+      "pair_idx": 5
+    },
+    {
+      "utc": "2026-12-25T05:01:17.199532+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 1.16,
+      "tls_ms": 831.66,
+      "ttfb_ms": 2035.83,
+      "complete_ms": 2035.86,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 2035.83,
+      "progress_trace": [
+        [
+          1013.28,
+          606208
+        ],
+        [
+          1270.01,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 4.12,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B2_GunPatch",
+      "window": "W2_CF",
+      "pair_idx": 5
+    },
+    {
+      "utc": "2026-12-25T05:01:20.081352+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 14.03,
+      "tls_ms": 604.13,
+      "ttfb_ms": 293.72,
+      "complete_ms": 8030.63,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 8030.62,
+      "progress_trace": [
+        [
+          293.75,
+          51
+        ],
+        [
+          896.55,
+          52539
+        ],
+        [
+          1852.73,
+          151688
+        ],
+        [
+          2822.83,
+          301272
+        ],
+        [
+          4416.7,
+          446144
+        ],
+        [
+          5524.55,
+          671744
+        ],
+        [
+          6735.2,
+          917504
+        ],
+        [
+          8030.38,
+          999424
+        ],
+        [
+          8030.62,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 1.045,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B2_GunPatch",
+      "window": "W2_CF",
+      "pair_idx": 6
+    },
+    {
+      "utc": "2026-12-25T05:01:28.732263+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 1.0,
+      "tls_ms": 287.43,
+      "ttfb_ms": 294.75,
+      "complete_ms": 7131.82,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 7131.82,
+      "progress_trace": [
+        [
+          294.8,
+          53
+        ],
+        [
+          1083.99,
+          1422
+        ],
+        [
+          1902.75,
+          177071
+        ],
+        [
+          2827.6,
+          269550
+        ],
+        [
+          3698.29,
+          433390
+        ],
+        [
+          4550.68,
+          597230
+        ],
+        [
+          5773.18,
+          695534
+        ],
+        [
+          6817.86,
+          868352
+        ],
+        [
+          7131.82,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 1.176,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W2_CF",
+      "pair_idx": 6
+    },
+    {
+      "utc": "2026-12-25T05:01:36.177702+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__down?bytes=1048576",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.79,
+      "tls_ms": 354.4,
+      "ttfb_ms": 1457.01,
+      "complete_ms": 15006.84,
+      "bytes_transferred": 544448,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 14263.86,
+      "progress_trace": [
+        [
+          1457.04,
+          53
+        ],
+        [
+          1457.07,
+          1422
+        ],
+        [
+          2427.32,
+          34742
+        ],
+        [
+          3811.54,
+          69245
+        ],
+        [
+          5554.9,
+          134781
+        ],
+        [
+          6431.26,
+          164384
+        ],
+        [
+          7332.02,
+          208766
+        ],
+        [
+          8545.28,
+          233152
+        ],
+        [
+          9932.13,
+          298688
+        ],
+        [
+          11066.97,
+          331456
+        ],
+        [
+          12482.12,
+          396992
+        ],
+        [
+          13461.5,
+          478912
+        ],
+        [
+          14263.81,
+          528064
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=body_download: The read operation timed out",
+      "failure_stage": "body_download",
+      "observed_chains": [],
+      "arm": "A_Base",
+      "window": "W2_CF",
+      "pair_idx": 6
+    },
+    {
+      "utc": "2026-12-25T05:01:51.185397+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 15.56,
+      "tls_ms": 507.71,
+      "ttfb_ms": 889.45,
+      "complete_ms": 889.48,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 889.45,
+      "progress_trace": [
+        [
+          241.31,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 9.431,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W2_CF",
+      "pair_idx": 6
+    },
+    {
+      "utc": "2026-12-25T05:01:52.600181+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.79,
+      "tls_ms": 1379.78,
+      "ttfb_ms": 2420.93,
+      "complete_ms": 2420.94,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 2420.93,
+      "progress_trace": [
+        [
+          1007.46,
+          491520
+        ],
+        [
+          1508.27,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 3.465,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B2_GunPatch",
+      "window": "W2_CF",
+      "pair_idx": 6
+    },
+    {
+      "utc": "2026-12-25T05:01:56.403776+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://speed.cloudflare.com:443/__up",
+      "direction": "ul",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 14.26,
+      "tls_ms": 1484.34,
+      "ttfb_ms": 2694.91,
+      "complete_ms": 2694.94,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 2694.91,
+      "progress_trace": [
+        [
+          790.51,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 3.113,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "A_Base",
+      "window": "W2_CF",
+      "pair_idx": 6
+    },
+    {
+      "utc": "2026-12-25T05:02:25.599788+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 10.95,
+      "tls_ms": 4897.7,
+      "ttfb_ms": 1140.41,
+      "complete_ms": 15002.54,
+      "bytes_transferred": 161270,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 9682.41,
+      "progress_trace": [
+        [
+          1140.48,
+          1526
+        ],
+        [
+          1140.51,
+          13814
+        ],
+        [
+          7044.57,
+          62966
+        ],
+        [
+          9002.16,
+          144886
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=body_download: The read operation timed out",
+      "failure_stage": "body_download",
+      "observed_chains": [],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W3_OVH",
+      "pair_idx": 1
+    },
+    {
+      "utc": "2026-12-25T05:02:40.602687+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.86,
+      "tls_ms": 2308.66,
+      "ttfb_ms": 587.27,
+      "complete_ms": 7846.2,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 7846.18,
+      "progress_trace": [
+        [
+          587.32,
+          1526
+        ],
+        [
+          819.07,
+          30198
+        ],
+        [
+          1886.07,
+          128502
+        ],
+        [
+          3480.63,
+          275958
+        ],
+        [
+          4383.83,
+          472566
+        ],
+        [
+          5499.51,
+          603638
+        ],
+        [
+          6508.36,
+          783862
+        ],
+        [
+          7587.66,
+          931318
+        ],
+        [
+          7846.18,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 1.069,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B2_GunPatch",
+      "window": "W3_OVH",
+      "pair_idx": 1
+    },
+    {
+      "utc": "2026-12-25T05:02:50.760435+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.57,
+      "tls_ms": 3531.45,
+      "ttfb_ms": 1160.87,
+      "complete_ms": 15010.18,
+      "bytes_transferred": 488950,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 11341.87,
+      "progress_trace": [
+        [
+          1160.91,
+          1526
+        ],
+        [
+          1160.94,
+          13814
+        ],
+        [
+          2089.82,
+          46582
+        ],
+        [
+          2987.79,
+          112118
+        ],
+        [
+          3929.39,
+          144886
+        ],
+        [
+          4976.75,
+          177654
+        ],
+        [
+          5807.74,
+          243190
+        ],
+        [
+          7049.2,
+          275958
+        ],
+        [
+          8221.91,
+          341494
+        ],
+        [
+          9120.2,
+          390646
+        ],
+        [
+          10950.18,
+          439798
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=body_download: The read operation timed out",
+      "failure_stage": "body_download",
+      "observed_chains": [],
+      "arm": "A_Base",
+      "window": "W3_OVH",
+      "pair_idx": 1
+    },
+    {
+      "utc": "2026-12-25T05:03:05.771785+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.69,
+      "tls_ms": 748.14,
+      "ttfb_ms": 1190.4,
+      "complete_ms": 5420.32,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 5420.32,
+      "progress_trace": [
+        [
+          1190.44,
+          1526
+        ],
+        [
+          1190.46,
+          13814
+        ],
+        [
+          2018.33,
+          210422
+        ],
+        [
+          3043.04,
+          374262
+        ],
+        [
+          4023.38,
+          620022
+        ],
+        [
+          4853.74,
+          800246
+        ],
+        [
+          5420.32,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 1.548,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B2_GunPatch",
+      "window": "W3_OVH",
+      "pair_idx": 2
+    },
+    {
+      "utc": "2026-12-25T05:03:11.960398+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.79,
+      "tls_ms": 5826.16,
+      "ttfb_ms": 1526.57,
+      "complete_ms": 15002.68,
+      "bytes_transferred": 259574,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 8405.56,
+      "progress_trace": [
+        [
+          1526.62,
+          1526
+        ],
+        [
+          1526.65,
+          13814
+        ],
+        [
+          2493.02,
+          46582
+        ],
+        [
+          3878.14,
+          79350
+        ],
+        [
+          5977.47,
+          161270
+        ],
+        [
+          7229.38,
+          194038
+        ],
+        [
+          8405.24,
+          243190
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=body_download: The read operation timed out",
+      "failure_stage": "body_download",
+      "observed_chains": [],
+      "arm": "A_Base",
+      "window": "W3_OVH",
+      "pair_idx": 2
+    },
+    {
+      "utc": "2026-12-25T05:03:26.963538+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 1.06,
+      "tls_ms": 1439.57,
+      "ttfb_ms": 830.62,
+      "complete_ms": 5281.07,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 5281.07,
+      "progress_trace": [
+        [
+          830.66,
+          1526
+        ],
+        [
+          830.69,
+          13814
+        ],
+        [
+          1694.7,
+          62966
+        ],
+        [
+          2697.81,
+          128502
+        ],
+        [
+          3626.4,
+          407030
+        ],
+        [
+          4619.84,
+          718326
+        ],
+        [
+          5281.07,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 1.588,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W3_OVH",
+      "pair_idx": 2
+    },
+    {
+      "utc": "2026-12-25T05:03:33.701404+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 14.87,
+      "tls_ms": 753.75,
+      "ttfb_ms": 860.88,
+      "complete_ms": 5423.8,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 5423.79,
+      "progress_trace": [
+        [
+          860.91,
+          1526
+        ],
+        [
+          860.93,
+          13814
+        ],
+        [
+          1790.45,
+          161270
+        ],
+        [
+          2781.14,
+          374262
+        ],
+        [
+          3606.18,
+          701942
+        ],
+        [
+          4767.85,
+          767478
+        ],
+        [
+          5423.79,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 1.547,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B2_GunPatch",
+      "window": "W3_OVH",
+      "pair_idx": 3
+    },
+    {
+      "utc": "2026-12-25T05:03:39.895995+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.75,
+      "tls_ms": 1463.59,
+      "ttfb_ms": 1858.32,
+      "complete_ms": 15016.67,
+      "bytes_transferred": 226806,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 12268.57,
+      "progress_trace": [
+        [
+          1858.36,
+          1526
+        ],
+        [
+          1858.4,
+          13814
+        ],
+        [
+          4411.61,
+          46582
+        ],
+        [
+          7384.65,
+          79350
+        ],
+        [
+          8806.52,
+          128502
+        ],
+        [
+          10851.83,
+          161270
+        ],
+        [
+          11673.78,
+          194038
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=body_download: The read operation timed out",
+      "failure_stage": "body_download",
+      "observed_chains": [],
+      "arm": "A_Base",
+      "window": "W3_OVH",
+      "pair_idx": 3
+    },
+    {
+      "utc": "2026-12-25T05:03:54.913483+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 1.07,
+      "tls_ms": 1842.69,
+      "ttfb_ms": 578.11,
+      "complete_ms": 3618.97,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 3618.97,
+      "progress_trace": [
+        [
+          578.14,
+          1526
+        ],
+        [
+          821.72,
+          30198
+        ],
+        [
+          1674.61,
+          62966
+        ],
+        [
+          2641.98,
+          652790
+        ],
+        [
+          3505.03,
+          898550
+        ],
+        [
+          3618.97,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 2.318,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W3_OVH",
+      "pair_idx": 3
+    },
+    {
+      "utc": "2026-12-25T05:04:00.399178+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 1.15,
+      "tls_ms": 764.61,
+      "ttfb_ms": 905.77,
+      "complete_ms": 3336.99,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 3336.98,
+      "progress_trace": [
+        [
+          905.82,
+          1526
+        ],
+        [
+          905.85,
+          13814
+        ],
+        [
+          1828.73,
+          177654
+        ],
+        [
+          2718.18,
+          554486
+        ],
+        [
+          3336.98,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 2.514,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W3_OVH",
+      "pair_idx": 4
+    },
+    {
+      "utc": "2026-12-25T05:04:04.503974+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.77,
+      "tls_ms": null,
+      "ttfb_ms": null,
+      "complete_ms": 6020.64,
+      "bytes_transferred": 0,
+      "server_confirmed_bytes": null,
+      "first_byte_received": false,
+      "last_progress_ms": null,
+      "progress_trace": [],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=target_tls: _ssl.c:993: The handshake operation timed out",
+      "failure_stage": "target_tls",
+      "observed_chains": [],
+      "arm": "A_Base",
+      "window": "W3_OVH",
+      "pair_idx": 4
+    },
+    {
+      "utc": "2026-12-25T05:04:10.524734+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 15.25,
+      "tls_ms": 1356.42,
+      "ttfb_ms": 1284.88,
+      "complete_ms": 10326.17,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 10326.16,
+      "progress_trace": [
+        [
+          1284.92,
+          1526
+        ],
+        [
+          1284.96,
+          13814
+        ],
+        [
+          2716.54,
+          112118
+        ],
+        [
+          3777.73,
+          226806
+        ],
+        [
+          4622.05,
+          292342
+        ],
+        [
+          5559.11,
+          357878
+        ],
+        [
+          6436.63,
+          472566
+        ],
+        [
+          7694.4,
+          587254
+        ],
+        [
+          8557.99,
+          751094
+        ],
+        [
+          9468.91,
+          882166
+        ],
+        [
+          10303.19,
+          996854
+        ],
+        [
+          10326.16,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 0.812,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B2_GunPatch",
+      "window": "W3_OVH",
+      "pair_idx": 4
+    },
+    {
+      "utc": "2026-12-25T05:04:22.239175+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 1.0,
+      "tls_ms": 762.05,
+      "ttfb_ms": 581.44,
+      "complete_ms": 2994.95,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 2994.94,
+      "progress_trace": [
+        [
+          581.48,
+          1526
+        ],
+        [
+          1131.98,
+          30198
+        ],
+        [
+          1940.1,
+          275958
+        ],
+        [
+          2742.02,
+          718326
+        ],
+        [
+          2994.94,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 2.801,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B1_CfgPool2Ping",
+      "window": "W3_OVH",
+      "pair_idx": 5
+    },
+    {
+      "utc": "2026-12-25T05:04:25.999049+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-v4-gun.exe",
+      "kernel_sha256": "dace34f8d0d9a557",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.68,
+      "tls_ms": 770.18,
+      "ttfb_ms": 839.79,
+      "complete_ms": 7905.8,
+      "bytes_transferred": 1048576,
+      "server_confirmed_bytes": 1048576,
+      "first_byte_received": true,
+      "last_progress_ms": 7905.8,
+      "progress_trace": [
+        [
+          839.84,
+          1526
+        ],
+        [
+          839.87,
+          13814
+        ],
+        [
+          1931.87,
+          128502
+        ],
+        [
+          3018.92,
+          275958
+        ],
+        [
+          3914.67,
+          357878
+        ],
+        [
+          4971.69,
+          570870
+        ],
+        [
+          6506.66,
+          718326
+        ],
+        [
+          7316.27,
+          931318
+        ],
+        [
+          7905.8,
+          1048576
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": true,
+      "mbps": 1.061,
+      "error_class": null,
+      "error_detail": null,
+      "failure_stage": null,
+      "observed_chains": [
+        [
+          "JP-GRPC-DIRECT"
+        ]
+      ],
+      "arm": "B2_GunPatch",
+      "window": "W3_OVH",
+      "pair_idx": 5
+    },
+    {
+      "utc": "2026-12-25T05:04:34.696861+00:00",
+      "run_id": "v4_ab_3win_e5d12cda",
+      "kernel_label": "mihomo-baseline.exe",
+      "kernel_sha256": "5b910e4de745dd52",
+      "node": "JP-GRPC-DIRECT",
+      "reused_conn": false,
+      "target": "https://proof.ovh.net:443/files/1Mb.dat",
+      "direction": "dl",
+      "size_bytes": 1048576,
+      "dns_ms": "NA",
+      "proxy_connect_ms": 0.9,
+      "tls_ms": 1013.27,
+      "ttfb_ms": 3220.93,
+      "complete_ms": 15005.79,
+      "bytes_transferred": 112118,
+      "server_confirmed_bytes": null,
+      "first_byte_received": true,
+      "last_progress_ms": 12727.58,
+      "progress_trace": [
+        [
+          3220.98,
+          1526
+        ],
+        [
+          3221.01,
+          13814
+        ],
+        [
+          5426.19,
+          30198
+        ],
+        [
+          7930.61,
+          46582
+        ],
+        [
+          11903.45,
+          79350
+        ],
+        [
+          12727.41,
+          95734
+        ]
+      ],
+      "idle_timeout_s": 6.0,
+      "total_deadline_s": 15.0,
+      "ok": false,
+      "mbps": null,
+      "error_class": "IdleTimeout",
+      "error_detail": "socket.timeout(6.0s) at stage=body_download: The read operation timed out",
+      "failure_stage": "body_download",
+      "observed_chains": [],
+      "arm": "A_Base",
+      "window": "W3_OVH",
+      "pair_idx": 5
+    }
+  ]
+}

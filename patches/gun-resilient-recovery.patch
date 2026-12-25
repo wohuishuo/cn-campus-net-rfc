@@ -1,0 +1,920 @@
+diff --git a/adapter/outbound/vless.go b/adapter/outbound/vless.go
+index 6baddf6..23768fc 100644
+--- a/adapter/outbound/vless.go
++++ b/adapter/outbound/vless.go
+@@ -574,10 +574,11 @@ func NewVless(option VlessOption) (*Vless, error) {
+ 		}
+ 
+ 		gunConfig := &gun.Config{
+-			ServiceName:  option.GrpcOpts.GrpcServiceName,
+-			UserAgent:    option.GrpcOpts.GrpcUserAgent,
+-			Host:         option.ServerName,
+-			PingInterval: option.GrpcOpts.PingInterval,
++			ServiceName:       option.GrpcOpts.GrpcServiceName,
++			UserAgent:         option.GrpcOpts.GrpcUserAgent,
++			Host:              option.ServerName,
++			PingInterval:      option.GrpcOpts.PingInterval,
++			ResilientRecovery: option.GrpcOpts.GunResilientRecovery,
+ 		}
+ 		if option.ServerName == "" {
+ 			gunConfig.Host = v.addr
+diff --git a/adapter/outbound/vmess.go b/adapter/outbound/vmess.go
+index 04a53af..70570c8 100644
+--- a/adapter/outbound/vmess.go
++++ b/adapter/outbound/vmess.go
+@@ -154,12 +154,13 @@ type HTTP2Options struct {
+ }
+ 
+ type GrpcOptions struct {
+-	GrpcServiceName string `proxy:"grpc-service-name,omitempty"`
+-	GrpcUserAgent   string `proxy:"grpc-user-agent,omitempty"`
+-	PingInterval    int    `proxy:"ping-interval,omitempty"`
+-	MaxConnections  int    `proxy:"max-connections,omitempty"`
+-	MinStreams      int    `proxy:"min-streams,omitempty"`
+-	MaxStreams      int    `proxy:"max-streams,omitempty"`
++	GrpcServiceName      string `proxy:"grpc-service-name,omitempty"`
++	GrpcUserAgent        string `proxy:"grpc-user-agent,omitempty"`
++	PingInterval         int    `proxy:"ping-interval,omitempty"`
++	MaxConnections       int    `proxy:"max-connections,omitempty"`
++	MinStreams           int    `proxy:"min-streams,omitempty"`
++	MaxStreams           int    `proxy:"max-streams,omitempty"`
++	GunResilientRecovery bool   `proxy:"gun-resilient-recovery,omitempty"`
+ }
+ 
+ type WSOptions struct {
+diff --git a/transport/gun/gun.go b/transport/gun/gun.go
+index 39bf21f..3d3eec1 100644
+--- a/transport/gun/gun.go
++++ b/transport/gun/gun.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/metacubex/mihomo/common/pool"
+ 	tlsC "github.com/metacubex/mihomo/component/tls"
+ 	C "github.com/metacubex/mihomo/constant"
++	"github.com/metacubex/mihomo/log"
+ 	"github.com/metacubex/mihomo/transport/vmess"
+ 
+ 	"github.com/metacubex/http"
+@@ -58,14 +59,55 @@ type Conn struct {
+ 	onClose    func()
+ 
+ 	// deadlines
+-	deadline *time.Timer
++	deadlineMu sync.Mutex
++	deadline   *time.Timer
++	onCancel   func()
+ }
+ 
++const defaultResilientPingInterval = 15
++
+ type Config struct {
+-	ServiceName  string
+-	UserAgent    string
+-	Host         string
+-	PingInterval int
++	ServiceName       string
++	UserAgent         string
++	Host              string
++	PingInterval      int
++	ResilientRecovery bool
++}
++
++func normalizeConfig(cfg *Config) *Config {
++	if cfg == nil {
++		return &Config{}
++	}
++	cp := *cfg
++	if cp.PingInterval < 0 {
++		cp.PingInterval = 0
++	}
++	if cp.ResilientRecovery && cp.PingInterval == 0 {
++		cp.PingInterval = defaultResilientPingInterval
++	}
++	return &cp
++}
++
++func transportDialTimeout(cfg *Config) time.Duration {
++	if cfg != nil && cfg.ResilientRecovery {
++		return 10 * time.Second
++	}
++	return C.DefaultTLSTimeout
++}
++
++func isStreamLevelError(err error) bool {
++	if err == nil {
++		return false
++	}
++	if errors.Is(err, context.Canceled) || errors.Is(err, io.ErrClosedPipe) {
++		return true
++	}
++	msg := err.Error()
++	if strings.Contains(msg, "stream error:") &&
++		(strings.Contains(msg, "CANCEL") || strings.Contains(msg, "REFUSED_STREAM")) {
++		return true
++	}
++	return false
+ }
+ 
+ func (g *Conn) initReader() {
+@@ -214,6 +256,17 @@ func (g *Conn) Close() error {
+ 		}
+ 	}
+ 
++	g.deadlineMu.Lock()
++	if g.deadline != nil {
++		g.deadline.Stop()
++		g.deadline = nil
++	}
++	g.deadlineMu.Unlock()
++
++	if g.onCancel != nil {
++		g.onCancel()
++	}
++
+ 	if g.onClose != nil {
+ 		g.onClose()
+ 	}
+@@ -225,6 +278,8 @@ func (g *Conn) SetReadDeadline(t time.Time) error  { return g.SetDeadline(t) }
+ func (g *Conn) SetWriteDeadline(t time.Time) error { return g.SetDeadline(t) }
+ 
+ func (g *Conn) SetDeadline(t time.Time) error {
++	g.deadlineMu.Lock()
++	defer g.deadlineMu.Unlock()
+ 	if t.IsZero() {
+ 		if g.deadline != nil {
+ 			g.deadline.Stop()
+@@ -250,6 +305,21 @@ type Transport struct {
+ 	cancel    context.CancelFunc
+ 	closeOnce sync.Once
+ 	count     atomic.Int64
++	gen       atomic.Uint64
++	poisoned  atomic.Bool
++	onDrain   func(*Transport)
++}
++
++func (t *Transport) markPoisoned(reason string) {
++	if t == nil || t.cfg == nil || !t.cfg.ResilientRecovery {
++		return
++	}
++	if t.poisoned.CompareAndSwap(false, true) {
++		log.Warnln("[gun-resilient-recovery] marking poisoned H2 transport for drain: %s (activeStreams=%d)", reason, t.count.Load())
++		if t.transport != nil {
++			t.transport.CloseIdleConnections()
++		}
++	}
+ }
+ 
+ func (t *Transport) Close() error {
+@@ -261,8 +331,14 @@ func (t *Transport) Close() error {
+ }
+ 
+ func NewTransport(dialFn DialFn, tlsConfig *vmess.TLSConfig, gunCfg *Config) *Transport {
++	gunCfg = normalizeConfig(gunCfg)
++	tlsTimeout := transportDialTimeout(gunCfg)
++	if gunCfg.ResilientRecovery {
++		log.Infoln("[gun-resilient-recovery] enabled (tlsTimeout=%s, pingInterval=%ds)", tlsTimeout, gunCfg.PingInterval)
++	}
++	var wrap *Transport
+ 	dialFunc := func(ctx context.Context, network, addr string) (net.Conn, error) {
+-		ctx, cancel := context.WithTimeout(ctx, C.DefaultTLSTimeout)
++		ctx, cancel := context.WithTimeout(ctx, tlsTimeout)
+ 		defer cancel()
+ 		pconn, err := dialFn(ctx, network, addr)
+ 		if err != nil {
+@@ -270,6 +346,9 @@ func NewTransport(dialFn DialFn, tlsConfig *vmess.TLSConfig, gunCfg *Config) *Tr
+ 		}
+ 
+ 		if tlsConfig == nil {
++			if wrap != nil {
++				wrap.gen.Add(1)
++			}
+ 			return pconn, nil
+ 		}
+ 
+@@ -286,6 +365,9 @@ func NewTransport(dialFn DialFn, tlsConfig *vmess.TLSConfig, gunCfg *Config) *Tr
+ 				return nil, fmt.Errorf("http2: unexpected ALPN protocol %s, want %s", p, Http2NextProtoTLS)
+ 			}
+ 		}
++		if wrap != nil {
++			wrap.gen.Add(1)
++		}
+ 		return conn, nil
+ 	}
+ 
+@@ -296,6 +378,10 @@ func NewTransport(dialFn DialFn, tlsConfig *vmess.TLSConfig, gunCfg *Config) *Tr
+ 	// see: https://github.com/golang/go/issues/79293#issuecomment-4426393534
+ 	protocols := new(http.Protocols)
+ 	protocols.SetUnencryptedHTTP2(true)
++	pingTimeout := time.Duration(0)
++	if gunCfg.ResilientRecovery && gunCfg.PingInterval > 0 {
++		pingTimeout = 5 * time.Second
++	}
+ 	transport := &http.Transport{
+ 		DialTLSContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
+ 			wrapped, err := dialFunc(ctx, network, addr)
+@@ -308,12 +394,12 @@ func NewTransport(dialFn DialFn, tlsConfig *vmess.TLSConfig, gunCfg *Config) *Tr
+ 		DisableCompression: true,
+ 		HTTP2: &http.HTTP2Config{
+ 			SendPingTimeout: time.Duration(gunCfg.PingInterval) * time.Second, // If zero, no health check is performed,
+-			PingTimeout:     0,
++			PingTimeout:     pingTimeout,
+ 		},
+ 	}
+ 
+ 	ctx, cancel := context.WithCancel(context.Background())
+-	wrap := &Transport{
++	wrap = &Transport{
+ 		transport: transport,
+ 		cfg:       gunCfg,
+ 		ctx:       ctx,
+@@ -330,36 +416,43 @@ func ServiceNameToPath(serviceName string) string {
+ }
+ 
+ func (t *Transport) Dial() (net.Conn, error) {
++	cfg := t.cfg
++	if cfg == nil {
++		cfg = &Config{}
++	}
+ 	serviceName := "GunService"
+-	if t.cfg.ServiceName != "" {
+-		serviceName = t.cfg.ServiceName
++	if cfg.ServiceName != "" {
++		serviceName = cfg.ServiceName
+ 	}
+ 	path := ServiceNameToPath(serviceName)
+ 
+ 	reader, writer := io.Pipe()
+ 
+ 	header := defaultHeader.Clone()
+-	if t.cfg.UserAgent != "" {
+-		header.Set("User-Agent", t.cfg.UserAgent)
++	if cfg.UserAgent != "" {
++		header.Set("User-Agent", cfg.UserAgent)
+ 	}
+ 
++	streamCtx, streamCancel := context.WithCancel(t.ctx)
++
+ 	request := &http.Request{
+ 		Method: http.MethodPost,
+ 		Body:   reader,
+ 		URL: &url.URL{
+ 			Scheme: "https",
+-			Host:   t.cfg.Host,
++			Host:   cfg.Host,
+ 			Path:   path,
+ 			// for unescape path
+-			Opaque: "//" + t.cfg.Host + path,
++			Opaque: "//" + cfg.Host + path,
+ 		},
+ 		Proto:      "HTTP/2",
+ 		ProtoMajor: 2,
+ 		ProtoMinor: 0,
+ 		Header:     header,
+ 	}
+-	request = request.WithContext(t.ctx)
++	request = request.WithContext(streamCtx)
+ 	initStarted := make(chan struct{})
++	streamGen := t.gen.Load()
+ 
+ 	conn := &Conn{
+ 		initFn: func(addr *httputils.NetAddr) (io.ReadCloser, error) {
+@@ -367,15 +460,29 @@ func (t *Transport) Dial() (net.Conn, error) {
+ 			request = request.WithContext(httputils.NewAddrContext(addr, request.Context()))
+ 			response, err := t.transport.RoundTrip(request)
+ 			if err != nil {
++				// Never poison on transport teardown, per-stream cancellation, stream-level errors,
++				// stale connection generations, or deadline exceeded while healthy sibling streams exist.
++				if t.ctx.Err() == nil &&
++					streamCtx.Err() == nil &&
++					!isStreamLevelError(err) &&
++					t.gen.Load() == streamGen &&
++					(!errors.Is(err, context.DeadlineExceeded) || t.count.Load() <= 1) {
++					t.markPoisoned(err.Error())
++				}
+ 				return nil, err
+ 			}
+ 			return response.Body, nil
+ 		},
+-		writer: writer,
++		writer:   writer,
++		onCancel: streamCancel,
+ 	}
+ 
+ 	t.count.Add(1)
+-	conn.onClose = func() { t.count.Add(-1) }
++	conn.onClose = func() {
++		if t.count.Add(-1) == 0 && t.poisoned.Load() && t.onDrain != nil {
++			t.onDrain(t)
++		}
++	}
+ 
+ 	go conn.Init()
+ 
+@@ -392,6 +499,9 @@ type Client struct {
+ 	minStreams     int
+ 	maxStreams     int
+ 	transports     []*Transport
++	draining       []*Transport
++	closed         bool
++	closeWG        sync.WaitGroup
+ 	maker          func() *Transport
+ }
+ 
+@@ -413,47 +523,139 @@ func (c *Client) Dial() (net.Conn, error) {
+ 
+ func (c *Client) Close() error {
+ 	c.mutex.Lock()
+-	defer c.mutex.Unlock()
++	c.closed = true
++	toClose := make([]*Transport, 0, len(c.transports)+len(c.draining))
++	toClose = append(toClose, c.transports...)
++	toClose = append(toClose, c.draining...)
++	c.transports = nil
++	c.draining = nil
++	c.mutex.Unlock()
++
+ 	var errs []error
+-	for _, t := range c.transports {
++	for _, t := range toClose {
+ 		if err := t.Close(); err != nil {
+ 			errs = append(errs, err)
+ 		}
+ 	}
+-	c.transports = nil
++	c.closeWG.Wait()
+ 	return errors.Join(errs...)
+ }
+ 
++func (c *Client) onTransportDrained(target *Transport) {
++	c.mutex.Lock()
++	if c.closed {
++		c.mutex.Unlock()
++		return
++	}
++	removeFromSlice(&c.transports, target)
++	removeFromSlice(&c.draining, target)
++	c.closeWG.Add(1)
++	c.mutex.Unlock()
++
++	go func() {
++		defer c.closeWG.Done()
++		_ = target.Close()
++	}()
++}
++
++func removeFromSlice(s *[]*Transport, target *Transport) bool {
++	slice := *s
++	for i, t := range slice {
++		if t == target {
++			last := len(slice) - 1
++			copy(slice[i:], slice[i+1:])
++			slice[last] = nil
++			*s = slice[:last]
++			return true
++		}
++	}
++	return false
++}
++
+ func (c *Client) getTransport() *Transport {
+ 	c.mutex.Lock()
+-	defer c.mutex.Unlock()
++	var readyToClose []*Transport
++	// When resilient recovery is active, evict poisoned transports before selection.
++	// Transports with active sibling streams are moved to draining instead of force-closed.
++	if len(c.transports) > 0 {
++		kept := c.transports[:0]
++		for _, t := range c.transports {
++			if t.poisoned.Load() {
++				if t.count.Load() == 0 {
++					readyToClose = append(readyToClose, t)
++				} else {
++					c.draining = append(c.draining, t)
++				}
++				continue
++			}
++			kept = append(kept, t)
++		}
++		for i := len(kept); i < len(c.transports); i++ {
++			c.transports[i] = nil
++		}
++		c.transports = kept
++	}
++	if len(readyToClose) > 0 && !c.closed {
++		c.closeWG.Add(len(readyToClose))
++	} else {
++		readyToClose = nil
++	}
++
+ 	var transport *Transport
+ 	for _, t := range c.transports {
++		if t.poisoned.Load() {
++			continue
++		}
+ 		if transport == nil || t.count.Load() < transport.count.Load() {
+ 			transport = t
+ 		}
+ 	}
+ 	if transport == nil {
+-		return c.newTransportLocked()
++		transport = c.newTransportLocked()
++		c.mutex.Unlock()
++		c.closeAsync(readyToClose)
++		return transport
+ 	}
+ 	numStreams := int(transport.count.Load())
+ 	if numStreams == 0 {
++		c.mutex.Unlock()
++		c.closeAsync(readyToClose)
+ 		return transport
+ 	}
+ 	if c.maxConnections > 0 {
+ 		if len(c.transports) >= c.maxConnections || numStreams < c.minStreams {
++			c.mutex.Unlock()
++			c.closeAsync(readyToClose)
+ 			return transport
+ 		}
+ 	} else {
+ 		if c.maxStreams > 0 && numStreams < c.maxStreams {
++			c.mutex.Unlock()
++			c.closeAsync(readyToClose)
+ 			return transport
+ 		}
+ 	}
+-	return c.newTransportLocked()
++	transport = c.newTransportLocked()
++	c.mutex.Unlock()
++	c.closeAsync(readyToClose)
++	return transport
++}
++
++func (c *Client) closeAsync(transports []*Transport) {
++	for _, t := range transports {
++		t := t
++		go func() {
++			defer c.closeWG.Done()
++			_ = t.Close()
++		}()
++	}
+ }
+ 
+ func (c *Client) newTransportLocked() *Transport {
+ 	transport := c.maker()
++	if transport != nil {
++		transport.onDrain = c.onTransportDrained
++	}
+ 	c.transports = append(c.transports, transport)
+ 	return transport
+ }
+@@ -466,10 +668,18 @@ func StreamGunWithConn(conn net.Conn, tlsConfig *vmess.TLSConfig, gunCfg *Config
+ 	transport := NewTransport(dialFn, tlsConfig, gunCfg)
+ 	c, err := transport.Dial()
+ 	if err != nil {
++		_ = transport.Close()
+ 		return nil, err
+ 	}
+-	if c, ok := c.(*Conn); ok { // The incoming net.Conn should be closed synchronously with the generated gun.Conn
+-		c.closer = conn
++	if gc, ok := c.(*Conn); ok { // The incoming net.Conn and single-use transport should be closed synchronously with the generated gun.Conn
++		gc.closer = conn
++		prevOnClose := gc.onClose
++		gc.onClose = func() {
++			if prevOnClose != nil {
++				prevOnClose()
++			}
++			_ = transport.Close()
++		}
+ 	}
+ 	return c, nil
+ }
+diff --git a/transport/gun/gun_resilient_test.go b/transport/gun/gun_resilient_test.go
+new file mode 100644
+index 0000000..690477b
+--- /dev/null
++++ b/transport/gun/gun_resilient_test.go
+@@ -0,0 +1,426 @@
++package gun
++
++import (
++	"context"
++	"errors"
++	"io"
++	"net"
++	"sync"
++	"sync/atomic"
++	"testing"
++	"time"
++
++	C "github.com/metacubex/mihomo/constant"
++)
++
++func TestTransportDialTimeoutFeatureFlag(t *testing.T) {
++	if got := transportDialTimeout(&Config{ResilientRecovery: false}); got != C.DefaultTLSTimeout {
++		t.Fatalf("default flag should preserve C.DefaultTLSTimeout (%s), got %s", C.DefaultTLSTimeout, got)
++	}
++	if got := transportDialTimeout(&Config{ResilientRecovery: true}); got != 10*time.Second {
++		t.Fatalf("ResilientRecovery=true should extend outer dial timeout to 10s, got %s", got)
++	}
++}
++
++func TestGunResilientRecoveryEvictsPoisonedTransport(t *testing.T) {
++	var createdBase atomic.Int32
++	baseClient := NewClient(func() *Transport {
++		createdBase.Add(1)
++		return NewTransport(
++			func(ctx context.Context, network, addr string) (net.Conn, error) {
++				return nil, errors.New("simulated cross-border dial failure")
++			},
++			nil,
++			&Config{ServiceName: "proxygrpc", Host: "example.test", ResilientRecovery: false},
++		)
++	}, 1, 0, 0)
++	defer baseClient.Close()
++
++	// Baseline (ResilientRecovery=false): after RoundTrip failure, single transport is NOT evicted.
++	c1, err := baseClient.Dial()
++	if err != nil {
++		t.Fatalf("base dial 1 unexpected err: %v", err)
++	}
++	if initErr := c1.(*Conn).Init(); initErr == nil {
++		t.Fatalf("expected base init error on failing dialFn")
++	}
++	_ = c1.Close()
++
++	c2, _ := baseClient.Dial()
++	_ = c2.(*Conn).Init()
++	_ = c2.Close()
++	if got := createdBase.Load(); got != 1 {
++		t.Fatalf("baseline with flag=false should keep single transport (created=1), got %d", got)
++	}
++
++	// Candidate (ResilientRecovery=true): after RoundTrip failure, transport is marked poisoned & evicted!
++	var createdCand atomic.Int32
++	candClient := NewClient(func() *Transport {
++		createdCand.Add(1)
++		return NewTransport(
++			func(ctx context.Context, network, addr string) (net.Conn, error) {
++				return nil, errors.New("simulated cross-border dial failure")
++			},
++			nil,
++			&Config{ServiceName: "proxygrpc", Host: "example.test", PingInterval: 15, ResilientRecovery: true},
++		)
++	}, 1, 0, 0)
++	defer candClient.Close()
++
++	k1, err := candClient.Dial()
++	if err != nil {
++		t.Fatalf("cand dial 1 unexpected err: %v", err)
++	}
++	if initErr := k1.(*Conn).Init(); initErr == nil {
++		t.Fatalf("expected cand init error on failing dialFn")
++	}
++	_ = k1.Close()
++
++	// Next dial MUST evict the poisoned transport and create a brand-new Transport!
++	k2, _ := candClient.Dial()
++	_ = k2.(*Conn).Init()
++	_ = k2.Close()
++	if got := createdCand.Load(); got != 2 {
++		t.Fatalf("ResilientRecovery=true MUST evict poisoned transport and allocate fresh one (expected created=2), got %d", got)
++	}
++}
++
++func TestNewTransportNilConfigAndDefaultPingInterval(t *testing.T) {
++	// nil config must not panic (#071 / #086).
++	tr := NewTransport(func(ctx context.Context, network, addr string) (net.Conn, error) {
++		return nil, errors.New("nope")
++	}, nil, nil)
++	defer tr.Close()
++	if tr.transport.HTTP2.SendPingTimeout != 0 || tr.transport.HTTP2.PingTimeout != 0 {
++		t.Fatalf("expected zero ping settings for nil config, got send=%s ping=%s",
++			tr.transport.HTTP2.SendPingTimeout, tr.transport.HTTP2.PingTimeout)
++	}
++
++	// ResilientRecovery=true with PingInterval=0 must default to 15s / 5s (#072 / #086).
++	trRes := NewTransport(func(ctx context.Context, network, addr string) (net.Conn, error) {
++		return nil, errors.New("nope")
++	}, nil, &Config{ServiceName: "svc", Host: "example.test", ResilientRecovery: true, PingInterval: 0})
++	defer trRes.Close()
++	if trRes.transport.HTTP2.SendPingTimeout != defaultResilientPingInterval*time.Second {
++		t.Fatalf("expected default SendPingTimeout=%ds, got %s", defaultResilientPingInterval, trRes.transport.HTTP2.SendPingTimeout)
++	}
++	if trRes.transport.HTTP2.PingTimeout != 5*time.Second {
++		t.Fatalf("expected PingTimeout=5s, got %s", trRes.transport.HTTP2.PingTimeout)
++	}
++
++	// Negative PingInterval must be clamped to 0 (then defaulted for ResilientRecovery).
++	trNeg := NewTransport(func(ctx context.Context, network, addr string) (net.Conn, error) {
++		return nil, errors.New("nope")
++	}, nil, &Config{ServiceName: "svc", Host: "example.test", ResilientRecovery: false, PingInterval: -5})
++	defer trNeg.Close()
++	if trNeg.transport.HTTP2.SendPingTimeout != 0 {
++		t.Fatalf("expected negative PingInterval clamped to 0, got %s", trNeg.transport.HTTP2.SendPingTimeout)
++	}
++}
++
++func TestGunContextCanceledAndStreamLevelErrorsDoNotPoison(t *testing.T) {
++	tr := NewTransport(func(ctx context.Context, network, addr string) (net.Conn, error) {
++		return nil, context.Canceled
++	}, nil, &Config{ServiceName: "svc", Host: "example.test", ResilientRecovery: true})
++	defer tr.Close()
++
++	c, err := tr.Dial()
++	if err != nil {
++		t.Fatalf("Dial failed: %v", err)
++	}
++	if initErr := c.(*Conn).Init(); !errors.Is(initErr, context.Canceled) {
++		t.Fatalf("expected context.Canceled, got %v", initErr)
++	}
++	_ = c.Close()
++	if tr.poisoned.Load() {
++		t.Fatalf("context.Canceled MUST NOT poison shared transport")
++	}
++
++	// Single-stream HTTP/2 REFUSED_STREAM / CANCEL must not poison shared transport.
++	if !isStreamLevelError(errors.New("stream error: stream ID 3; REFUSED_STREAM")) {
++		t.Fatalf("expected REFUSED_STREAM to be classified as stream-level error")
++	}
++	if !isStreamLevelError(errors.New("stream error: stream ID 5; CANCEL")) {
++		t.Fatalf("expected CANCEL to be classified as stream-level error")
++	}
++	if !isStreamLevelError(io.ErrClosedPipe) {
++		t.Fatalf("expected io.ErrClosedPipe to be classified as stream-level error")
++	}
++}
++
++func TestGunEarlyStreamCloseCancelsWithoutPoisoning(t *testing.T) {
++	started := make(chan struct{})
++	releaseDial := make(chan struct{})
++	tr := NewTransport(func(ctx context.Context, network, addr string) (net.Conn, error) {
++		close(started)
++		select {
++		case <-releaseDial:
++			return nil, errors.New("delayed dial failure after caller closed stream")
++		case <-ctx.Done():
++			return nil, ctx.Err()
++		}
++	}, nil, &Config{ServiceName: "svc", Host: "example.test", ResilientRecovery: true})
++	defer func() {
++		close(releaseDial)
++		_ = tr.Close()
++	}()
++
++	c, err := tr.Dial()
++	if err != nil {
++		t.Fatalf("Dial failed: %v", err)
++	}
++	<-started
++	_ = c.Close()
++
++	// RoundTrip MUST unblock immediately on per-stream context cancel (well before the 10s dial timeout).
++	initDone := make(chan error, 1)
++	go func() {
++		initDone <- c.(*Conn).Init()
++	}()
++	select {
++	case initErr := <-initDone:
++		if !errors.Is(initErr, context.Canceled) {
++			t.Fatalf("expected context.Canceled from early-closed stream, got %v", initErr)
++		}
++	case <-time.After(2 * time.Second):
++		t.Fatalf("closing stalled stream early MUST cancel RoundTrip immediately")
++	}
++	if tr.poisoned.Load() {
++		t.Fatalf("caller-closed stream MUST NOT poison shared transport")
++	}
++}
++
++func TestGunDeadlineExceededWithActiveSiblingDoesNotCollateralKill(t *testing.T) {
++	var call atomic.Int32
++	tr := NewTransport(func(ctx context.Context, network, addr string) (net.Conn, error) {
++		if call.Add(1) == 1 {
++			<-ctx.Done()
++			return nil, ctx.Err()
++		}
++		return nil, context.DeadlineExceeded
++	}, nil, &Config{ServiceName: "svc", Host: "example.test", ResilientRecovery: true})
++	defer tr.Close()
++
++	s1, err := tr.Dial()
++	if err != nil {
++		t.Fatalf("dial s1 failed: %v", err)
++	}
++	defer s1.Close()
++
++	// While s1 is active (count >= 2), s2 hits DeadlineExceeded -> MUST NOT poison or kill s1!
++	s2, err := tr.Dial()
++	if err != nil {
++		t.Fatalf("dial s2 failed: %v", err)
++	}
++	_ = s2.(*Conn).Init()
++	_ = s2.Close()
++
++	if tr.poisoned.Load() {
++		t.Fatalf("DeadlineExceeded with active sibling stream MUST NOT poison transport")
++	}
++	if tr.ctx.Err() != nil {
++		t.Fatalf("active sibling stream transport context MUST remain alive")
++	}
++}
++
++func TestGunTransportErrorDrainsWithoutKillingActiveSibling(t *testing.T) {
++	var created atomic.Int32
++	var firstTr *Transport
++	blockS1 := make(chan struct{})
++	s1CtxCanceled := make(chan struct{})
++
++	client := NewClient(func() *Transport {
++		id := created.Add(1)
++		var tr *Transport
++		tr = NewTransport(func(ctx context.Context, network, addr string) (net.Conn, error) {
++			if id == 1 {
++				// First dial on T1 stays alive (simulates healthy sibling).
++				select {
++				case <-blockS1:
++					return nil, errors.New("s1 done")
++				case <-ctx.Done():
++					close(s1CtxCanceled)
++					return nil, ctx.Err()
++				}
++			}
++			return nil, errors.New("t2 ok stub")
++		}, nil, &Config{ServiceName: "svc", Host: "example.test", ResilientRecovery: true})
++		if id == 1 {
++			firstTr = tr
++		}
++		return tr
++	}, 1, 0, 0)
++	defer client.Close()
++
++	s1, err := client.Dial()
++	if err != nil {
++		t.Fatalf("dial s1 failed: %v", err)
++	}
++
++	// Simulate a connection-level failure marking T1 poisoned while s1 is still active.
++	firstTr.markPoisoned("simulated GOAWAY")
++	if !firstTr.poisoned.Load() {
++		t.Fatalf("expected T1 poisoned")
++	}
++
++	// New stream s2 evicts T1 from active selection into draining and creates T2,
++	// WITHOUT canceling T1's ctx while s1 is active!
++	s2, err := client.Dial()
++	if err != nil {
++		t.Fatalf("dial s2 failed: %v", err)
++	}
++	defer s2.Close()
++
++	if created.Load() != 2 {
++		t.Fatalf("expected fresh T2 to be created for s2, got created=%d", created.Load())
++	}
++	if firstTr.ctx.Err() != nil {
++		t.Fatalf("T1 ctx MUST NOT be canceled while healthy sibling s1 is active")
++	}
++
++	// Verify active slice holds only T2 and draining holds T1.
++	client.mutex.Lock()
++	activeLen := len(client.transports)
++	drainingLen := len(client.draining)
++	client.mutex.Unlock()
++	if activeLen != 1 || drainingLen != 1 {
++		t.Fatalf("expected active=1 draining=1, got active=%d draining=%d", activeLen, drainingLen)
++	}
++
++	// Once s1 closes (count reaches 0), T1 MUST be deterministically closed and removed from draining!
++	close(blockS1)
++	_ = s1.Close()
++
++	deadline := time.Now().Add(2 * time.Second)
++	for time.Now().Before(deadline) {
++		client.mutex.Lock()
++		d := len(client.draining)
++		client.mutex.Unlock()
++		if d == 0 && firstTr.ctx.Err() != nil {
++			break
++		}
++		time.Sleep(10 * time.Millisecond)
++	}
++	client.mutex.Lock()
++	drainingAfter := len(client.draining)
++	client.mutex.Unlock()
++	if drainingAfter != 0 || firstTr.ctx.Err() == nil {
++		t.Fatalf("expected T1 closed & removed from draining after last sibling closed, draining=%d ctxErr=%v", drainingAfter, firstTr.ctx.Err())
++	}
++}
++
++func TestGunStaleGenerationErrorDoesNotPoison(t *testing.T) {
++	startedOld := make(chan struct{})
++	releaseOld := make(chan struct{})
++	tr := NewTransport(func(ctx context.Context, network, addr string) (net.Conn, error) {
++		close(startedOld)
++		<-releaseOld
++		return nil, errors.New("stale connection timeout")
++	}, nil, &Config{ServiceName: "svc", Host: "example.test", ResilientRecovery: true})
++	defer tr.Close()
++
++	cOld, err := tr.Dial()
++	if err != nil {
++		t.Fatalf("Dial failed: %v", err)
++	}
++	<-startedOld
++	// Simulate a newer physical connection generation succeeding in the meantime.
++	tr.gen.Add(1)
++	close(releaseOld)
++	_ = cOld.(*Conn).Init()
++	_ = cOld.Close()
++
++	if tr.poisoned.Load() {
++		t.Fatalf("stale generation failure MUST NOT poison newer connection")
++	}
++}
++
++func TestGunConnConcurrentSetDeadlineRace(t *testing.T) {
++	tr := NewTransport(func(ctx context.Context, network, addr string) (net.Conn, error) {
++		<-ctx.Done()
++		return nil, ctx.Err()
++	}, nil, &Config{ServiceName: "svc", Host: "example.test", ResilientRecovery: true})
++	defer tr.Close()
++
++	conn, err := tr.Dial()
++	if err != nil {
++		t.Fatalf("Dial failed: %v", err)
++	}
++	var wg sync.WaitGroup
++	for i := 0; i < 8; i++ {
++		wg.Add(1)
++		go func(id int) {
++			defer wg.Done()
++			for j := 0; j < 50; j++ {
++				if j%3 == 0 {
++					_ = conn.SetReadDeadline(time.Time{})
++				} else if id%2 == 0 {
++					_ = conn.SetReadDeadline(time.Now().Add(time.Hour))
++				} else {
++					_ = conn.SetWriteDeadline(time.Now().Add(time.Hour))
++				}
++			}
++		}(i)
++	}
++	wg.Wait()
++	_ = conn.Close()
++}
++
++func TestGunClientCloseWaitsForDrainedTransportsAndNilSlots(t *testing.T) {
++	var created atomic.Int32
++	var t1 *Transport
++	client := NewClient(func() *Transport {
++		id := created.Add(1)
++		tr := NewTransport(func(ctx context.Context, network, addr string) (net.Conn, error) {
++			return nil, errors.New("simulated transport failure")
++		}, nil, &Config{ServiceName: "svc", Host: "example.test", ResilientRecovery: true})
++		if id == 1 {
++			t1 = tr
++		}
++		return tr
++	}, 2, 0, 0)
++
++	c1, _ := client.Dial()
++	_ = c1.(*Conn).Init()
++	_ = c1.Close()
++
++	// Next dial evicts t1 and should nil out trailing slot in c.transports.
++	c2, _ := client.Dial()
++	client.mutex.Lock()
++	capSlice := client.transports[:cap(client.transports)]
++	for i := len(client.transports); i < len(capSlice); i++ {
++		if capSlice[i] != nil {
++			client.mutex.Unlock()
++			t.Fatalf("expected nil trailing slot at index %d after eviction", i)
++		}
++	}
++	client.mutex.Unlock()
++	_ = c2.Close()
++
++	if err := client.Close(); err != nil {
++		t.Fatalf("Client.Close failed: %v", err)
++	}
++	if t1.ctx.Err() == nil {
++		t.Fatalf("expected evicted t1 to be closed when Client.Close returns")
++	}
++}
++
++func TestGunStreamGunWithConnClosesTransport(t *testing.T) {
++	c1, c2 := net.Pipe()
++	defer c2.Close()
++
++	gunConn, err := StreamGunWithConn(c1, nil, &Config{ServiceName: "svc", Host: "example.test", ResilientRecovery: true})
++	if err != nil {
++		t.Fatalf("StreamGunWithConn failed: %v", err)
++	}
++	if err := gunConn.Close(); err != nil {
++		// Pipe close may return benign errors, ignore.
++		_ = err
++	}
++	// Confirm c1 is closed (reads on peer c2 return io.EOF).
++	buf := make([]byte, 1)
++	_ = c2.SetReadDeadline(time.Now().Add(1 * time.Second))
++	if _, err := c2.Read(buf); !errors.Is(err, io.EOF) {
++		t.Fatalf("expected peer EOF after StreamGunWithConn Close, got %v", err)
++	}
++}

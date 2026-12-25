@@ -1,0 +1,97 @@
+{
+  "run_id": "live_lag_capture_0b2118a2",
+  "utc": "2026-12-25T13:31:21.595326+00:00",
+  "rows": [
+    {
+      "arm": "HY2_Brutal_150_180",
+      "probe_ok": true,
+      "tls_ms": 759.47,
+      "ttfb_ms": 236.89,
+      "dl4_ok": true,
+      "dl4_mbps": 23.574,
+      "dl4_bytes": 4194304,
+      "dl4_err": null,
+      "ul2_ok": true,
+      "ul2_mbps": 24.563,
+      "ul2_err": null
+    },
+    {
+      "arm": "HY2_Brutal_75_30",
+      "probe_ok": true,
+      "tls_ms": 1384.03,
+      "ttfb_ms": 210.37,
+      "dl4_ok": true,
+      "dl4_mbps": 19.305,
+      "dl4_bytes": 4194304,
+      "dl4_err": null,
+      "ul2_ok": true,
+      "ul2_mbps": 21.445,
+      "ul2_err": null
+    },
+    {
+      "arm": "HY2_BBR",
+      "probe_ok": true,
+      "tls_ms": 1577.19,
+      "ttfb_ms": 527.65,
+      "dl4_ok": true,
+      "dl4_mbps": 9.597,
+      "dl4_bytes": 4194304,
+      "dl4_err": null,
+      "ul2_ok": true,
+      "ul2_mbps": 10.234,
+      "ul2_err": null
+    },
+    {
+      "arm": "TUIC_bbr_meta_v1",
+      "probe_ok": true,
+      "tls_ms": 981.95,
+      "ttfb_ms": 490.35,
+      "dl4_ok": true,
+      "dl4_mbps": 8.085,
+      "dl4_bytes": 4194304,
+      "dl4_err": null,
+      "ul2_ok": true,
+      "ul2_mbps": 18.944,
+      "ul2_err": null
+    },
+    {
+      "arm": "TUIC_bbr_v2",
+      "probe_ok": true,
+      "tls_ms": 823.41,
+      "ttfb_ms": 251.32,
+      "dl4_ok": true,
+      "dl4_mbps": 6.716,
+      "dl4_bytes": 4194304,
+      "dl4_err": null,
+      "ul2_ok": true,
+      "ul2_mbps": 7.964,
+      "ul2_err": null
+    },
+    {
+      "arm": "ANYTLS_DIRECT",
+      "probe_ok": false,
+      "tls_ms": null,
+      "ttfb_ms": null,
+      "dl4_ok": false,
+      "dl4_mbps": null,
+      "dl4_bytes": 0,
+      "dl4_err": "SSLEOFError",
+      "ul2_ok": false,
+      "ul2_mbps": null,
+      "ul2_err": "SSLEOFError"
+    },
+    {
+      "arm": "GRPC_pool2",
+      "probe_ok": false,
+      "tls_ms": null,
+      "ttfb_ms": null,
+      "dl4_ok": false,
+      "dl4_mbps": null,
+      "dl4_bytes": 1724051,
+      "dl4_err": "IdleTimeout",
+      "ul2_ok": true,
+      "ul2_mbps": 3.429,
+      "ul2_err": null
+    }
+  ]
+}

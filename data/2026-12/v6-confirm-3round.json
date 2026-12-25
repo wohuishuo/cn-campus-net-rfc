@@ -1,0 +1,162 @@
+{
+  "run_id": "v6_confirm_58ce952c",
+  "utc": "2026-12-25T11:47:06.594172+00:00",
+  "udp_pre": "Udp: 2396196 1905 0 2396665 0 0 0 0 0",
+  "udp_post": "Udp: 2396291 1905 0 2396760 0 0 0 0 0",
+  "vps_post": {
+    "mem_mib": 472.02,
+    "load_1m": 0.19,
+    "health": "healthy"
+  },
+  "summary": {
+    "HY2_75_30_V5": {
+      "dl8_ok": "3/3",
+      "dl8_p50_mbps": 21.22,
+      "par8_p50_mbps": 29.79,
+      "ul8_ok": "3/3",
+      "ul8_p50_mbps": 26.08,
+      "ovh10_ok": "3/3",
+      "ovh10_p50_mbps": 13.7,
+      "bloat_p50_ms": 167.9
+    },
+    "HY2_150_180": {
+      "dl8_ok": "3/3",
+      "dl8_p50_mbps": 34.06,
+      "par8_p50_mbps": 43.34,
+      "ul8_ok": "3/3",
+      "ul8_p50_mbps": 88.02,
+      "ovh10_ok": "3/3",
+      "ovh10_p50_mbps": 18.01,
+      "bloat_p50_ms": -1.0
+    },
+    "HY2_150_180_win8M": {
+      "dl8_ok": "3/3",
+      "dl8_p50_mbps": 26.57,
+      "par8_p50_mbps": 41.84,
+      "ul8_ok": "3/3",
+      "ul8_p50_mbps": 93.42,
+      "ovh10_ok": "3/3",
+      "ovh10_p50_mbps": 15.79,
+      "bloat_p50_ms": -82.6
+    }
+  },
+  "rows": [
+    {
+      "round": 1,
+      "arm": "HY2_75_30_V5",
+      "dl8_ok": true,
+      "dl8_mbps": 21.219,
+      "ul8_ok": true,
+      "ul8_mbps": 23.605,
+      "ovh10_ok": true,
+      "ovh10_mbps": 13.697,
+      "par8_ok": "8/8",
+      "par8_mbps": 29.79,
+      "bloat_ms": 260.1
+    },
+    {
+      "round": 1,
+      "arm": "HY2_150_180",
+      "dl8_ok": true,
+      "dl8_mbps": 38.664,
+      "ul8_ok": true,
+      "ul8_mbps": 78.029,
+      "ovh10_ok": true,
+      "ovh10_mbps": 18.01,
+      "par8_ok": "8/8",
+      "par8_mbps": 59.06,
+      "bloat_ms": -1.4
+    },
+    {
+      "round": 1,
+      "arm": "HY2_150_180_win8M",
+      "dl8_ok": true,
+      "dl8_mbps": 38.074,
+      "ul8_ok": true,
+      "ul8_mbps": 87.315,
+      "ovh10_ok": true,
+      "ovh10_mbps": 15.792,
+      "par8_ok": "8/8",
+      "par8_mbps": 41.84,
+      "bloat_ms": -0.7
+    },
+    {
+      "round": 2,
+      "arm": "HY2_150_180_win8M",
+      "dl8_ok": true,
+      "dl8_mbps": 21.894,
+      "ul8_ok": true,
+      "ul8_mbps": 103.302,
+      "ovh10_ok": true,
+      "ovh10_mbps": 11.991,
+      "par8_ok": "8/8",
+      "par8_mbps": 23.77,
+      "bloat_ms": -443.3
+    },
+    {
+      "round": 2,
+      "arm": "HY2_75_30_V5",
+      "dl8_ok": true,
+      "dl8_mbps": 19.887,
+      "ul8_ok": true,
+      "ul8_mbps": 26.081,
+      "ovh10_ok": true,
+      "ovh10_mbps": 12.871,
+      "par8_ok": "8/8",
+      "par8_mbps": 27.52,
+      "bloat_ms": -410.4
+    },
+    {
+      "round": 2,
+      "arm": "HY2_150_180",
+      "dl8_ok": true,
+      "dl8_mbps": 34.058,
+      "ul8_ok": true,
+      "ul8_mbps": 88.024,
+      "ovh10_ok": true,
+      "ovh10_mbps": 19.022,
+      "par8_ok": "8/8",
+      "par8_mbps": 43.34,
+      "bloat_ms": -1.0
+    },
+    {
+      "round": 3,
+      "arm": "HY2_75_30_V5",
+      "dl8_ok": true,
+      "dl8_mbps": 35.831,
+      "ul8_ok": true,
+      "ul8_mbps": 26.4,
+      "ovh10_ok": true,
+      "ovh10_mbps": 17.871,
+      "par8_ok": "8/8",
+      "par8_mbps": 35.91,
+      "bloat_ms": 167.9
+    },
+    {
+      "round": 3,
+      "arm": "HY2_150_180_win8M",
+      "dl8_ok": true,
+      "dl8_mbps": 26.574,
+      "ul8_ok": true,
+      "ul8_mbps": 93.416,
+      "ovh10_ok": true,
+      "ovh10_mbps": 16.226,
+      "par8_ok": "8/8",
+      "par8_mbps": 42.45,
+      "bloat_ms": -82.6
+    },
+    {
+      "round": 3,
+      "arm": "HY2_150_180",
+      "dl8_ok": true,
+      "dl8_mbps": 29.386,
+      "ul8_ok": true,
+      "ul8_mbps": 96.786,
+      "ovh10_ok": true,
+      "ovh10_mbps": 15.89,
+      "par8_ok": "8/8",
+      "par8_mbps": 38.08,
+      "bloat_ms": 434.5
+    }
+  ]
+}
