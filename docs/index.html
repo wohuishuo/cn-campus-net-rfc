@@ -7,7 +7,7 @@
   <meta name="description" content="中国校园网和丢包跨境链路的 Clash / Mihomo 故障排查与配置参考文档，附脱敏测量数据。">
   <link rel="preconnect" href="https://static.ietf.org" crossorigin>
   <link rel="stylesheet" href="https://static.ietf.org/fonts/inter/import.css">
-  <link rel="stylesheet" href="rfc.css">
+  <link rel="stylesheet" href="rfc.css?v=88654890">
 </head>
 <body>
   <header class="masthead">
@@ -204,7 +204,7 @@
     });
     qEl.addEventListener('input', render);
 
-    fetch('rfc-index.json').then(r => {
+    fetch('rfc-index.json?v=6d3b1145', { cache: 'no-cache' }).then(r => {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.json();
     }).then(items => {

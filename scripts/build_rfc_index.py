@@ -135,6 +135,26 @@ def _parse_date(txt: str) -> str:
     return '2026-12'
 
 
+def _stamp_asset_versions() -> tuple[str, str]:
+    docs = ROOT / 'docs'
+    css_ver = _sha256(docs / 'rfc.css')[:8]
+    idx_ver = _sha256(docs / 'rfc-index.json')[:8]
+    css_re = re.compile(r'href="rfc\.css(?:\?v=[0-9a-f]{8})?"')
+    idx_re = re.compile(r"fetch\('rfc-index\.json(?:\?v=[0-9a-f]{8})?'")
+
+    for html_name in ('index.html', 'reader.html'):
+        p = docs / html_name
+        if not p.exists():
+            continue
+        text = p.read_text(encoding='utf-8')
+        updated = css_re.sub(f'href="rfc.css?v={css_ver}"', text)
+        if html_name == 'index.html':
+            updated = idx_re.sub(f"fetch('rfc-index.json?v={idx_ver}'", updated)
+        if updated != text:
+            p.write_text(updated, encoding='utf-8')
+    return css_ver, idx_ver
+
+
 def main() -> None:
     docs_rfc = ROOT / 'docs' / 'rfc'
     docs_rfc.mkdir(parents=True, exist_ok=True)
@@ -171,7 +191,8 @@ def main() -> None:
         })
     out = ROOT / 'docs' / 'rfc-index.json'
     out.write_text(json.dumps(items, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-    print(f'BUILT_RFC_INDEX={len(items)} items (mirror SHA-256 verified) -> {out}')
+    css_ver, idx_ver = _stamp_asset_versions()
+    print(f'BUILT_RFC_INDEX={len(items)} items (mirror SHA-256 verified, css={css_ver}, idx={idx_ver}) -> {out}')
 
 
 if __name__ == '__main__':

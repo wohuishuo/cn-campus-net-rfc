@@ -7,7 +7,7 @@
   <title>RFC Reader — CN-Campus-Net Series</title>
   <link rel="preconnect" href="https://static.ietf.org" crossorigin>
   <link rel="stylesheet" href="https://static.ietf.org/fonts/inter/import.css">
-  <link rel="stylesheet" href="rfc.css">
+  <link rel="stylesheet" href="rfc.css?v=88654890">
 </head>
 <body>
   <header class="masthead">
@@ -155,7 +155,8 @@
 
         for (const u of tryUrls) {
           try {
-            const r = await fetch(u);
+            const isSameOrigin = u.startsWith('./');
+            const r = await fetch(u, isSameOrigin ? { cache: 'no-cache' } : undefined);
             if (!r.ok) continue;
             const ct = r.headers.get('content-type') || '';
             const body = await r.text();
