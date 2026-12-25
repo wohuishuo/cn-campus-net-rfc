@@ -61,3 +61,9 @@ Status: ACTIVE
 
 - `data/2026-12/v7-proto-alg.json`
 - `data/2026-12/v7-confirm-mtu-tuic.json`
+
+## 相关论文与标准
+
+- [1] Zeynali D., Weyulu E. N., Fathalli S., Feldmann A., Chandrasekaran B.（MPI / VU）. *Promises and Potential of BBRv3*. PAM, 2024 (Best Paper). [PDF](https://pam2024.cs.northwestern.edu/pdfs/paper-59.pdf)（BBRv2/v3 的 `2%` 丢包率阈值在较高丢包下更保守，与 `bbr_meta_v1` 上行实测差异方向一致；内核 TCP 与用户态 `quic-go` 外推边界见 [RFC 0015](rfc-0015-academic-research-dpi-qos.md) 第 5 节。）
+- [2] Binkle J., Raghavajosyula V., Heinrich T., Feldmann A., Zirngibl J., Fiebig T.（Saarland / MPI / TU Wien）. *The Internet's Path MTUs: How Big Can You Go?* ACM IMC, 2026. [PDF](https://zirngibl.github.io/files/binkle2026pmtu.pdf)（接入边缘 `20.6%` 路径低于 1500 B。）
+- [3] IETF. *draft-ietf-ccwg-bbr-07: BBR Congestion Control*, 2026. [Draft](https://datatracker.ietf.org/doc/html/draft-ietf-ccwg-bbr) · *RFC 8899: DPLPMTUD*, 2020. [RFC 8899](https://www.rfc-editor.org/info/rfc8899)

@@ -139,3 +139,9 @@ JP-MOBILE (select)
 - **模板修正项**：[`configs/mobile-v6-template.yaml`](../configs/mobile-v6-template.yaml) 已将父组改为 `lazy: true, interval: 45`、子组改为 `QUIC: interval: 15` 与 `TCP: interval: 30`，以满足分层单调性并降低移动蜂窝射频唤醒（#131/#132）；`dns.nameserver` 绑定顶层 `#JP-MOBILE` 避免手动切换节点时 DNS 与数据出口分离（#138）；`GLOBAL` 增加 `DIRECT` 逃生项（#140）；`JP-TUIC` 增加 `max-udp-relay-packet-size: 1250`（#129）；`JP-ANYTLS-DIRECT` 与 `JP-TROJAN-DIRECT` 统一 `client-fingerprint: chrome`（#134）；`JP-SS-DIRECT` 关闭裸 `udp`（#130）。
 - **上游 `fallback` 局限**（#085–#089, #136, #137）：Mihomo 上游 `fallback.go` 仅判断布尔存活状态，不比较 `LastDelay`（主路劣化至 `4900 ms` 仍压制 `25 ms` 备路），缺乏恢复迟滞窗口，且 `ListenPacketContext` 报错时漏调 `onDialFailed`。高丢包环境下需在冷 TLS 抖动与长延迟误驻留之间权衡 `timeout: 5000`。
 - **端口共用与状态持久化**（#133, #139）：模板中 `JP-TUIC`（UDP）与 `JP-ANYTLS-DIRECT`（TCP）共用 `8443` 端口，若防火墙按 `(IP, 8443)` 双协议同时封锁会导致两个节点一并失效。`store-selected: true` 会持久化手动选中的单节点，进入封 UDP 网络后需手动切回自动 `fallback` 组。
+
+## 相关论文与标准
+
+- [1] Hayashibara N., Défago X., Yared R., Katayama T.（JAIST）. *The φ Accrual Failure Detector*. IEEE SRDS, 2004. [DOI](https://doi.org/10.1109/RELDIS.2004.1353004)（连续怀疑度故障检测模型，用于对照固定超时探测。）
+- [2] Zohaib A., Zao Q., Sippe J., Alaraj A., Houmansadr A., Durumeric Z., Wustrow E.（UMass / GFW Report / Stanford / CU Boulder）. *Exposing and Circumventing SNI-based QUIC Censorship of the Great Firewall of China*. USENIX Security, 2025. [PDF](https://www.usenix.org/system/files/usenixsecurity25-zohaib.pdf)（说明为何移动端需在 UDP/QUIC 之外保留独立直连 TCP 备用节点。）
+- [3] 上游相关缺陷：[MetaCubeX/mihomo#1758](https://github.com/MetaCubeX/mihomo/issues/1758)、[#3337](https://github.com/MetaCubeX/mihomo/issues/3337)（`url-test` 失效锁定）。

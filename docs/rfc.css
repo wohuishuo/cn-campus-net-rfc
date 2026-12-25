@@ -420,6 +420,35 @@ a:hover { color: var(--link-hov); text-decoration: underline; }
 }
 .reader-card th { background: var(--bg-sub); font-weight: 600; }
 
+/* ---- Paper-style References section (bottom of index) ---- */
+.refs-section {
+  margin-top: 44px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+.refs-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.refs-list li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.ref-idx {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-3);
+}
+.refs-list strong { color: var(--text); font-weight: 500; }
+
 /* ---- Footer ---- */
 .footer {
   border-top: 1px solid var(--border);

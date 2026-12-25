@@ -93,3 +93,9 @@ mtr -6 -rwzc 10 <CLIENT_IPV6_OR_REF_IP>
 - **IPv6 默认路由缺失原因**（#173）：缺失 `::/0` 路由除上游未下发外，也可能由本地防火墙或 TUN 规则过滤 ICMPv6 RA（Type 134）导致路由老化过期，需在启停代理网卡双态抓包核验。
 - **跨时段混淆变量与宿主机指标**（#170, #171, #176, #177）：第 4 节 `02:01 CST`（BBR）与 `19:47 CST`（Brutal `8m`）对比同时混杂了时段与拥塞算法，且未采集宿主机 `%st` CPU 窃取率、`NET_RX` 软中断丢包及 `01:00–02:00` 窗口内的连续 `1 Hz` 双轨流（预建长连接 vs 新建短连接）。在高丢包 `p >= 0.25` 条件下，瓶颈主要为丢包率而非单纯 `254 ms` 传播延迟。
 - **按小时测试与双跳转发边界**（#174, #175）：按小时公有云实例可能分配到脏 IP 池或轻载 ECMP 队列，建议跨时段与多网段验证；前置 `1C/1G` 入口机应采用内核四层转发并钳制 MSS，避免双层加密封装引发 MTU 分片与 TCP-in-TCP 重传共振。
+
+## 相关论文与标准
+
+- [1] Fang R., Wang X., Chen Y., Han G., Bao C., Li X.（复旦大学 / 清华大学 CERNET）. *Speeding Up IPv4 Connections via IPv6 Infrastructure (iFudan6)*. ACM SIGCOMM Demo, 2021. [PDF](http://user.informatik.uni-goettingen.de/~ychen/papers/IVI-SIGCOMM21_demo.pdf)（对比 CERNET IPv4 与 CERNET2 IPv6 的校内实测；跨境路由外推边界见 [RFC 0015](rfc-0015-academic-research-dpi-qos.md) 第 5 节。）
+- [2] Zhou M., Sun Z., Wang X., Chen Y.（复旦大学）. *Demo: Enhancing the Networking Performance of IPv6 IoT Devices Using Machine Learning and IVI*. ACM SenSys Demo, 2024. [DOI](https://doi.org/10.1145/3666025.3699408)
+- [3] Zhuang S., Wang J. H., Wang J., Zhang P.（清华大学 / 北邮）. *Understanding the latency to visit websites in China: an infrastructure perspective*. Computer Networks, 2020. [PDF](https://jessiehuiwang.github.io/files/2020CN_MeasureChina.pdf)

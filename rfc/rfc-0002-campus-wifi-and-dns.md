@@ -93,3 +93,9 @@ dns:
 - `data/2026-12/v6-live-final-fallback.json`（`cn_baidu_ttfb_ms` 端到端实测）
 - [`configs/desktop-v6-template.yaml`](../configs/desktop-v6-template.yaml) · [`configs/mobile-v6-template.yaml`](../configs/mobile-v6-template.yaml)
 - [Cisco QoS Policing vs Shaping Overview](https://www.cisco.com/c/en/us/td/docs/routers/ios-xe/quality-of-service/quality-of-service/m_qos-plcshp-oview-0.html)
+
+## 相关论文与标准
+
+- [1] Zhuang S., Wang J. H., Wang J., Zhang P.（清华大学 / 北邮）. *Understanding the latency to visit websites in China: an infrastructure perspective*. Computer Networks, 2020. [PDF](https://jessiehuiwang.github.io/files/2020CN_MeasureChina.pdf)（DNS 解析是国内访问总延迟中占比最大的单项因素。）
+- [2] Li F., Choffnes D., Mislove A., Niaki A. A., Gill P.（Northeastern / UMass）. *A large-scale analysis of deployed traffic differentiation practices*. ACM SIGCOMM, 2019. [PDF](https://www.khoury.northeastern.edu/home/amislove/publications/Differentiation-SIGCOMM.pdf)（运营商固定速率与突发后延迟限速的测量依据。）
+- [3] 完整论文目录见 [RFC 0015](rfc-0015-academic-research-dpi-qos.md)。

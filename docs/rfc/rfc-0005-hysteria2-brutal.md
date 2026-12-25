@@ -101,3 +101,9 @@ VPS 侧核对：`InErrors=0`、`RcvbufErrors=0`、`SndbufErrors=0`，`MemAvailab
 
 - `data/2026-12/v5-brutal-sweep-4m.json` · `data/2026-12/v5-brutal-knee-8m.json` · `data/2026-12/v5-ovh-10m.json`
 - `data/2026-12/v6-high-brutal-sweep.json` · `data/2026-12/v6-confirm-3round.json`
+
+## 相关论文与标准
+
+- [1] Wang W., Xue D., Kumar P., Ensafi R., Mishra A.（UMich / ETH Zürich）. *Is Custom Congestion Control a Bad Idea for Circumvention Tools?* FOCI, 2025. [PDF](https://petsymposium.org/foci/2025/foci-2025-0001.pdf)（说明 Brutal 遇到限速时可能把速率下降误判为丢包并加大发送，因此不应填写高于实际容量的目标值。）
+- [2] Shan D., Jiang L., Zhang P., Li H., Tang Y., Jiang W., Ren F.（西安交通大学 / 中南大学 / 清华大学）. *Enforcing Fairness in the Traffic Policer Among Heterogeneous Congestion Control Algorithms*. IEEE/ACM ToN, 2024. [DOI](https://doi.org/10.1109/TNET.2023.3276410)（无缓冲令牌桶监管下 BBR/Brutal 与普通 CUBIC 流的公平性。）
+- [3] IETF. *RFC 9002: QUIC Loss Detection and Congestion Control*, 2021. [RFC 9002](https://www.rfc-editor.org/info/rfc9002)

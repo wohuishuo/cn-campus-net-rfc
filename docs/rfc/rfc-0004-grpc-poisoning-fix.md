@@ -103,3 +103,9 @@ CGO_ENABLED=1 go test -race -v -count=1 ./transport/gun/...
 
 - [`patches/gun-resilient-recovery.patch`](../patches/gun-resilient-recovery.patch)
 - `v4-grpc-repro-r1.json` · `v4-grpc-ovh-diag2.json` · `v4-g006-discriminate.json` · `v4-ab-3win.json`
+
+## 相关论文与标准
+
+- [1] IETF. *RFC 9218: Extensible Prioritization Scheme for HTTP*, 2022. [RFC 9218](https://www.rfc-editor.org/info/rfc9218)
+- [2] Xiao J., Li Q., Zhao D., Zuo X., Tang W., Jiang Y.（鹏城实验室 / 清华大学深研院）. *Themis: A passive-active hybrid framework with in-network intelligence for lightweight failure localization*. Computer Networks, 2024. [DOI](https://doi.org/10.1016/j.comnet.2024.110836)（被动筛查结合主动确认的故障检测思路。）
+- [3] 上游相关讨论：[MetaCubeX/mihomo#3273](https://github.com/MetaCubeX/mihomo/issues/3273)（缺少 `ping-interval` 导致死连接堆积）。
