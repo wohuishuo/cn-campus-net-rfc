@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CN-Campus-Net RFC Series — 中国校园网与跨境代理工程手册</title>
-  <meta name="description" content="以 RFC Editor 风格长期记录中国校园网、Clash/Mihomo、Hysteria2、TUIC、gRPC 连接中毒、DNS 与路由优化的实测工程手册。">
+  <title>CN-Campus-Net RFC — 校园网与 Clash 排障文档</title>
+  <meta name="description" content="中国校园网和丢包跨境链路的 Clash / Mihomo 故障排查与配置参考文档，附脱敏测量数据。">
   <link rel="preconnect" href="https://static.ietf.org" crossorigin>
   <link rel="stylesheet" href="https://static.ietf.org/fonts/inter/import.css">
   <link rel="stylesheet" href="rfc.css">
@@ -13,141 +13,124 @@
   <header class="masthead">
     <div class="container">
       <nav class="nav" aria-label="Primary">
-        <a class="brand" href="./">
-          <span class="brand-mark">RFC</span>
-          <span>CN-Campus-Net Series</span>
-        </a>
+        <a class="brand" href="./">CN-Campus-Net <span>RFC</span></a>
         <div class="nav-links">
-          <a href="#series">全部 RFC</a>
+          <a href="#index">文档目录</a>
           <a href="https://github.com/wohuishuo/cn-campus-net-rfc/tree/main/configs" target="_blank" rel="noopener noreferrer">配置模板</a>
-          <a href="https://github.com/wohuishuo/cn-campus-net-rfc/tree/main/data" target="_blank" rel="noopener noreferrer">脱敏数据</a>
-          <a href="https://github.com/wohuishuo/personal-proxy-setup" target="_blank" rel="noopener noreferrer">一键部署 VPN</a>
+          <a href="https://github.com/wohuishuo/cn-campus-net-rfc/tree/main/data" target="_blank" rel="noopener noreferrer">原始数据</a>
+          <a href="https://github.com/wohuishuo/personal-proxy-setup" target="_blank" rel="noopener noreferrer">VPS 部署脚本</a>
           <a href="https://github.com/wohuishuo/cn-campus-net-rfc" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <button id="themeBtn" class="theme-btn" type="button" aria-label="切换深浅色">◐</button>
+          <button id="themeBtn" class="theme-btn" type="button" aria-label="切换深浅色">浅色</button>
         </div>
       </nav>
       <div class="hero">
-        <h1>校园网用 Clash 慢、卡、老掉线？<br>直接按你的问题点进去就行</h1>
+        <h1>校园网用 Clash 慢、卡、老掉线？<br>直接按症状找解决办法</h1>
         <p>
-          这里是整理给同学和自建用户的排障手册：每个常见问题都直接写了<strong>原因、怎么改、实测前后对比</strong>，下面附配置模板、避坑清单和脱敏原始数据（参考 <a href="https://www.rfc-editor.org/" target="_blank" rel="noopener noreferrer">RFC Editor</a> 排版）。
+          整理给同学和自建用户的排障参考，每篇先写原因和可复制配置，后面附实测数据和来源。排版参考 <a href="https://www.rfc-editor.org/" target="_blank" rel="noopener noreferrer">rfc-editor.org</a>。
         </p>
         <form class="search-row" onsubmit="event.preventDefault();">
-          <input id="q" class="search-input" type="search" placeholder="搜索编号、症状或协议（如 Brutal、bbr_meta_v1、gRPC、url-test、DNS、凌晨）" aria-label="搜索 RFC">
+          <input id="q" class="search-input" type="search" placeholder="搜索问题、协议或编号（例如：下载、gRPC、Brutal、DNS、0005）" aria-label="搜索文档">
           <button class="search-btn" type="button" aria-label="搜索" onclick="document.getElementById('q').focus()">
-            <svg width="19" height="19" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
               <path d="M5 1a4 4 0 1 0 2.248 7.31l2.472 2.47a.75.75 0 1 0 1.06-1.06L8.31 7.248A4 4 0 0 0 5 1M2.5 5a2.5 2.5 0 1 1 5 0a2.5 2.5 0 0 1-5 0"/>
             </svg>
           </button>
         </form>
-        <div class="hero-stats">
-          <span><strong>15</strong> 篇文档</span>
-          <span><strong>28</strong> 份脱敏 JSON（2026-09 ~ 2026-12）</span>
-          <span><strong>11</strong> 项无效配置</span>
-          <span>RFC 5737 / 3849 / 2606 脱敏</span>
-        </div>
       </div>
     </div>
   </header>
 
   <main class="main">
     <div class="container">
-      <section class="router-section" aria-label="按问题查找">
-        <div class="router-head">
-          <h2 class="section-title">你遇到的是哪种情况？（点卡片直接看解法）</h2>
-          <span class="router-sub">每篇开头 5 行就是答案和配置代码</span>
-        </div>
-        <div class="symptom-grid">
-          <a class="scard" href="reader.html?doc=rfc/rfc-0005-hysteria2-brutal.md">
-            <div class="scard-q">下载 / 看视频很慢（只有几 Mbps）</div>
-            <div class="scard-fix">Hysteria2 服务端允许协商并开启 Brutal，注意速率单位必须写大写 <code>Mbps</code>。</div>
-            <div class="scard-foot"><span class="scard-num">RFC 0005</span><span class="scard-result">3.8 → 34 Mbps</span></div>
-          </a>
-          <a class="scard" href="reader.html?doc=rfc/rfc-0014-v7-mtu-tuic-bbrv1.md">
-            <div class="scard-q">上传慢、传大文件一直卡着</div>
-            <div class="scard-fix">TUIC 客户端把 <code>congestion-controller</code> 从默认的 <code>bbr</code> 改成 <code>bbr_meta_v1</code>。</div>
-            <div class="scard-foot"><span class="scard-num">RFC 0014</span><span class="scard-result">11.5 → 38.7 Mbps</span></div>
-          </a>
-          <a class="scard" href="reader.html?doc=rfc/rfc-0004-grpc-poisoning-fix.md">
-            <div class="scard-q">时不时连接超时、小包通大包断</div>
-            <div class="scard-fix">gRPC 节点加上 <code>max-connections: 2</code> 和 <code>ping-interval: 15</code>，避免复用坏连接。</div>
-            <div class="scard-foot"><span class="scard-num">RFC 0004</span><span class="scard-result">失败 5/5 → 全通</span></div>
-          </a>
-          <a class="scard" href="reader.html?doc=rfc/rfc-0002-campus-wifi-and-dns.md">
-            <div class="scard-q">微信、B站、百度也跟着变慢</div>
-            <div class="scard-fix">国内域名规则太少绕行了海外；补齐直连规则，DNS 改用国内 IP-DoH。</div>
-            <div class="scard-foot"><span class="scard-num">RFC 0002</span><span class="scard-result">260 → 13 ms</span></div>
-          </a>
-          <a class="scard" href="reader.html?doc=rfc/rfc-0006-routing-groups-trap.md">
-            <div class="scard-q">手机换个 Wi-Fi 直接没网 / 误切慢节点</div>
-            <div class="scard-fix">手机配置别只放 UDP 节点，加直连 TCP 备用；不同速度协议用 <code>fallback</code>。</div>
-            <div class="scard-foot"><span class="scard-num">RFC 0006</span><span class="scard-result">0% → 100% 连通</span></div>
-          </a>
-          <a class="scard" href="reader.html?doc=rfc/rfc-0007-vps-routing-and-ipv6.md">
-            <div class="scard-q">延迟死活 250ms、半夜开始卡顿</div>
-            <div class="scard-fix">用 <code>mtr</code> 查是不是回程绕路丢包；区分本地 Wi-Fi、VPS 和跨境运营商问题。</div>
-            <div class="scard-foot"><span class="scard-num">RFC 0007</span><span class="scard-result">定位绕路/丢包</span></div>
-          </a>
-        </div>
-      </section>
+      <div class="section-head">
+        <h2 class="section-title">常见问题直达</h2>
+        <span class="section-note">点开即可看到配置写法和实测前后对比</span>
+      </div>
+      <div class="symptom-list">
+        <a class="srow" href="reader.html?doc=rfc/rfc-0005-hysteria2-brutal.md">
+          <div class="srow-top"><span class="srow-q">下载 / 看视频很慢（3.8 → 34 Mbps）</span><span class="srow-ref">RFC 0005</span></div>
+          <span class="srow-fix">Hysteria2 服务端允许协商并开启 Brutal，单位写大写 <code>Mbps</code>。</span>
+        </a>
+        <a class="srow" href="reader.html?doc=rfc/rfc-0014-v7-mtu-tuic-bbrv1.md">
+          <div class="srow-top"><span class="srow-q">上传慢、传大文件卡住（11.5 → 38.7 Mbps）</span><span class="srow-ref">RFC 0014</span></div>
+          <span class="srow-fix">TUIC 客户端将 <code>congestion-controller</code> 改为 <code>bbr_meta_v1</code>。</span>
+        </a>
+        <a class="srow" href="reader.html?doc=rfc/rfc-0004-grpc-poisoning-fix.md">
+          <div class="srow-top"><span class="srow-q">时不时超时、小包通大包断（失败 5/5 → 全通）</span><span class="srow-ref">RFC 0004</span></div>
+          <span class="srow-fix">gRPC 节点加 <code>max-connections: 2</code> 与 <code>ping-interval: 15</code>。</span>
+        </a>
+        <a class="srow" href="reader.html?doc=rfc/rfc-0002-campus-wifi-and-dns.md">
+          <div class="srow-top"><span class="srow-q">微信、B站、百度也跟着变慢（260 → 13 ms）</span><span class="srow-ref">RFC 0002</span></div>
+          <span class="srow-fix">补齐国内域名直连规则，DNS 改用国内 IP-DoH。</span>
+        </a>
+        <a class="srow" href="reader.html?doc=rfc/rfc-0006-routing-groups-trap.md">
+          <div class="srow-top"><span class="srow-q">手机换 Wi-Fi 没网 / 自动切到慢节点</span><span class="srow-ref">RFC 0006</span></div>
+          <span class="srow-fix">手机端补直连 TCP 备用；速度差距大的协议改用 <code>fallback</code>。</span>
+        </a>
+        <a class="srow" href="reader.html?doc=rfc/rfc-0007-vps-routing-and-ipv6.md">
+          <div class="srow-top"><span class="srow-q">延迟固定 250ms、半夜开始变卡</span><span class="srow-ref">RFC 0007</span></div>
+          <span class="srow-fix">用 <code>mtr</code> 查回程路由，区分本地 Wi-Fi、VPS 和运营商丢包。</span>
+        </a>
+      </div>
 
-      <nav class="where-bar" aria-label="快捷入口">
-        <a class="witem" href="https://github.com/wohuishuo/cn-campus-net-rfc/tree/main/configs" target="_blank" rel="noopener noreferrer">
-          <strong>直接抄配置模板</strong>
-          <span>桌面版 / 手机版零密钥模板与自检命令</span>
-        </a>
-        <a class="witem" href="reader.html?doc=rfc/rfc-0009-negative-results.md">
-          <strong>这些参数别乱调</strong>
-          <span>11 个实测越调越慢或无效的常见做法</span>
-        </a>
-        <a class="witem" href="https://github.com/wohuishuo/personal-proxy-setup" target="_blank" rel="noopener noreferrer">
-          <strong>自己搭一台 VPS</strong>
-          <span>配套的一键部署脚本与访客隔离门户</span>
-        </a>
-        <a class="witem" href="#series">
-          <strong>看全部 15 篇文档</strong>
-          <span>按编号浏览、搜索缺陷 / 协议 / 论文</span>
-        </a>
-      </nav>
+      <div class="inline-links">
+        <span><strong>模板：</strong><a href="https://github.com/wohuishuo/cn-campus-net-rfc/tree/main/configs" target="_blank" rel="noopener noreferrer">桌面 / 手机配置与检查命令</a></span>
+        <span><strong>避坑：</strong><a href="reader.html?doc=rfc/rfc-0009-negative-results.md">11 个实测无效或变慢的配置</a></span>
+        <span><strong>部署：</strong><a href="https://github.com/wohuishuo/personal-proxy-setup" target="_blank" rel="noopener noreferrer">personal-proxy-setup</a></span>
+        <span><strong>反馈：</strong><a href="https://github.com/wohuishuo/cn-campus-net-rfc/issues" target="_blank" rel="noopener noreferrer">提交问题</a></span>
+      </div>
 
-      <div id="series" class="toolbar">
-        <div class="toolbar-left">
-          <h2 class="section-title">RFC 文档目录</h2>
-          <div class="chips" role="tablist" aria-label="分类筛选">
-            <button class="chip active" data-cat="ALL">全部</button>
-            <button class="chip" data-cat="LIVE">已上线修复</button>
-            <button class="chip" data-cat="EXP">实验 / 补丁</button>
-            <button class="chip" data-cat="BCP">实践指南</button>
-            <button class="chip" data-cat="INFO">调研 / 负结果</button>
-          </div>
+      <div id="index" class="dir-bar">
+        <div class="tabs" role="tablist" aria-label="文档筛选">
+          <button class="tab active" data-cat="ALL">全部</button>
+          <button class="tab" data-cat="LIVE">配置指南</button>
+          <button class="tab" data-cat="EXP">实验补丁</button>
+          <button class="tab" data-cat="INFO">调研与记录</button>
         </div>
         <span id="cnt" class="count-label"></span>
       </div>
 
-      <div id="list" class="rfc-list"></div>
+      <table class="rfc-table">
+        <colgroup>
+          <col class="c-id">
+          <col class="c-doc">
+          <col class="c-type">
+          <col class="c-date">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>编号</th>
+            <th>标题与内容</th>
+            <th class="c-type">分类</th>
+            <th class="c-date r">日期</th>
+          </tr>
+        </thead>
+        <tbody id="list"></tbody>
+      </table>
     </div>
   </main>
 
   <footer class="footer">
     <div class="container footer-row">
-      <div>
-        <strong>CN-Campus-Net RFC Series</strong> ·
-        配套一键部署：<a href="https://github.com/wohuishuo/personal-proxy-setup">wohuishuo/personal-proxy-setup</a> ·
-        遇难题欢迎 <a href="https://github.com/wohuishuo/cn-campus-net-rfc/issues">提 Issue</a>
-      </div>
-      <div>
-        风格参考 <a href="https://www.rfc-editor.org/" target="_blank" rel="noopener noreferrer">rfc-editor.org</a> · MIT License
-      </div>
+      <span>CN-Campus-Net RFC · 原始数据按 RFC 5737 / 3849 / 2606 脱敏</span>
+      <span><a href="https://github.com/wohuishuo/cn-campus-net-rfc" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://github.com/wohuishuo/personal-proxy-setup" target="_blank" rel="noopener noreferrer">personal-proxy-setup</a> · MIT License</span>
     </div>
   </footer>
 
   <script>
     const root = document.documentElement;
+    const btn = document.getElementById('themeBtn');
+    function syncThemeLabel() {
+      btn.textContent = root.getAttribute('data-theme') === 'dark' ? '浅色' : '深色';
+    }
     const saved = localStorage.getItem('rfc-theme');
     root.setAttribute('data-theme', saved || 'dark');
-    document.getElementById('themeBtn').addEventListener('click', () => {
+    syncThemeLabel();
+    btn.addEventListener('click', () => {
       const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
       localStorage.setItem('rfc-theme', next);
+      syncThemeLabel();
     });
 
     let allItems = [];
@@ -156,65 +139,45 @@
     const cntEl = document.getElementById('cnt');
     const qEl = document.getElementById('q');
 
-    function matchCat(x) {
-      if (activeCat === 'ALL') return true;
-      if (activeCat === 'LIVE') return x.kind === 'live';
-      if (activeCat === 'EXP') return x.kind === 'exp' || /experimental|patch|shadow/i.test(`${x.category || ''} ${x.badge || ''}`);
-      if (activeCat === 'BCP') return (x.category || '').includes('Best Current Practice');
-      if (activeCat === 'INFO') return x.kind === 'info';
-      return true;
-    }
-
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
-
-    function encodePathSegments(p) {
-      return String(p ?? '').split('/').map(encodeURIComponent).join('/');
+    function matchCat(x) {
+      if (activeCat === 'ALL') return true;
+      if (activeCat === 'LIVE') return x.kind === 'live' || x.kind === 'bcp';
+      if (activeCat === 'EXP') return x.kind === 'exp';
+      if (activeCat === 'INFO') return x.kind === 'info';
+      return true;
     }
-
     function searchText(x) {
-      return [x.id, x.title, x.full_title, x.summary, x.category, x.badge, ...(x.tags || [])]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
+      return [x.id, x.title, x.full_title, x.summary, x.badge, (x.tags || []).join(' ')].join(' ').toLowerCase();
     }
-
     function render() {
       const f = qEl.value.trim().toLowerCase();
       const filtered = allItems.filter(x => matchCat(x) && (!f || searchText(x).includes(f)));
-      cntEl.textContent = `显示 ${filtered.length} / ${allItems.length} 篇`;
+      cntEl.textContent = `${filtered.length} / ${allItems.length}`;
       listEl.innerHTML = filtered.map(x => {
-        const isExp = x.kind === 'exp' || /experimental|patch|shadow/i.test(x.badge || '');
-        const rowCls = isExp ? 'rfc-row is-exp' : (x.kind === 'live' ? 'rfc-row is-live' : (x.kind === 'bcp' ? 'rfc-row is-bcp' : 'rfc-row'));
-        const bCls = isExp ? 'badge badge-exp' : (x.kind === 'live' ? 'badge badge-live' : 'badge');
-        const readerUrl = esc(`reader.html?doc=${encodeURIComponent(x.path)}`);
-        const ghUrl = esc(`https://github.com/wohuishuo/cn-campus-net-rfc/blob/main/${encodePathSegments(x.path)}`);
-        const tagsHtml = (x.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+        const readerUrl = `reader.html?doc=${encodeURIComponent(x.path)}`;
+        const tCls = x.kind === 'live' ? 'cell-type is-live' : (x.kind === 'exp' ? 'cell-type is-exp' : 'cell-type');
         return `
-          <article class="${rowCls}">
-            <div class="rfc-num"><a href="${readerUrl}">${esc(x.id)}</a><span class="rfc-date">${esc(x.date)}</span></div>
-            <div class="rfc-body">
-              <div class="rfc-title-line">
-                <h3 class="rfc-title"><a href="${readerUrl}">${esc(x.title)}</a></h3>
-                <div class="rfc-tags">${tagsHtml}</div>
-              </div>
-              <p class="rfc-sum">${esc(x.summary)}</p>
-            </div>
-            <div class="rfc-side">
-              <span class="${bCls}">${esc(x.badge)}</span>
-              <a class="raw-link" href="${ghUrl}" target="_blank" rel="noopener noreferrer">源码 ↗</a>
-            </div>
-          </article>
+          <tr>
+            <td class="cell-id"><a href="${readerUrl}">${esc(x.id)}</a></td>
+            <td>
+              <div class="cell-title"><a href="${readerUrl}">${esc(x.title)}</a></div>
+              <div class="cell-sum">${esc(x.summary)}</div>
+            </td>
+            <td class="${tCls}">${esc(x.badge)}</td>
+            <td class="cell-date">${esc(x.date)}</td>
+          </tr>
         `;
       }).join('');
     }
 
-    document.querySelectorAll('.chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeCat = btn.dataset.cat;
+    document.querySelectorAll('.tab').forEach(t => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        t.classList.add('active');
+        activeCat = t.dataset.cat;
         render();
       });
     });
@@ -227,8 +190,8 @@
       allItems = items;
       render();
     }).catch(() => {
-      cntEl.textContent = '索引加载失败';
-      listEl.textContent = '未能加载 rfc-index.json，请刷新或前往 GitHub 仓库查看。';
+      cntEl.textContent = '加载失败';
+      listEl.innerHTML = '<tr><td colspan="4" class="cell-sum">目录加载失败，请刷新或访问 GitHub 仓库查看。</td></tr>';
     });
   </script>
 </body>
